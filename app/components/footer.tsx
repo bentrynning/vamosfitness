@@ -1,46 +1,20 @@
+"use client";
+
 import Link from "next/link";
+import { instagramUrl } from "@/lib/brand";
+import { Arrow, Logo } from "./brand";
+import { useMessages } from "./locale-provider";
 
 export default function Footer() {
+  const { common, nav, footer } = useMessages();
   return (
-    <footer className="bg-[#0a0a0a] border-t border-white/5 text-white/50 text-sm">
-      <div className="mx-auto max-w-7xl px-6 md:px-12 py-16 grid grid-cols-1 md:grid-cols-3 gap-12">
-        <div>
-          <p className="text-white font-semibold text-lg mb-4">My Company</p>
-          <p className="leading-relaxed">
-            123 Main Street<br />
-            City, Country
-          </p>
-        </div>
-
-        <div>
-          <p className="text-white/60 uppercase tracking-widest text-xs mb-4">Navigation</p>
-          <ul className="space-y-2">
-            {[
-              { href: "/", label: "Home" },
-              { href: "/services", label: "Services" },
-              { href: "/projects", label: "Projects" },
-              { href: "/news", label: "News" },
-              { href: "/about", label: "About" },
-            ].map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="hover:text-white transition-colors">{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-white/60 uppercase tracking-widest text-xs mb-4">Contact</p>
-          <ul className="space-y-2">
-            <li><a href="tel:+10000000000" className="hover:text-white transition-colors">+1 (000) 000-0000</a></li>
-            <li><a href="mailto:hello@mycompany.com" className="hover:text-white transition-colors">hello@mycompany.com</a></li>
-          </ul>
-        </div>
+    <footer className="site-footer">
+      <div className="wrap footer-top">
+        <div><Logo homeLabel={common.home} /><p>{footer.byPlayers}<br />{footer.love}</p></div>
+        <div className="footer-links"><Link href="/services">{nav.app}</Link><Link href="/projects">{nav.training}</Link><Link href="/news">{nav.news}</Link><Link href="/about">{nav.story}</Link></div>
+        <a href={instagramUrl} className="social-link">{footer.follow} <Arrow diagonal /><span>@vamos_football_fitness</span></a>
       </div>
-
-      <div className="border-t border-white/5 mx-auto max-w-7xl px-6 md:px-12 py-6 flex flex-col md:flex-row justify-between gap-4">
-        <p>© {new Date().getFullYear()} My Company</p>
-      </div>
+      <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} Vamos Football Fitness</span><span>{footer.madeFor}</span><Link href="/admin">{footer.signIn} <Arrow diagonal /></Link></div>
     </footer>
   );
 }
