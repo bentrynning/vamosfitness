@@ -2,32 +2,34 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { contentTypes, slugify, type ContentType, type FieldDef } from "@/lib/content-types";
+import { slugify, type ContentType, type FieldDef } from "@/lib/content-types";
 import type { ContentItem } from "@/db/schema";
 import { formatDate, interpolate, translateApiError, type Locale } from "@/lib/i18n";
 import { getPostField } from "@/lib/post-localization";
-import { Arrow, FootballMark, Logo } from "@/app/components/brand";
-import LanguageSwitcher from "@/app/components/language-switcher";
+import { getTextFormat } from "@/lib/rich-text";
+import { Arrow, FootballMark } from "@/app/components/brand";
 import { useLocale, useMessages } from "@/app/components/locale-provider";
-import { Button, ButtonLink, Input, Textarea } from "@/app/components/ui";
+import RichContent from "@/app/components/rich-content";
+import RichTextEditor from "@/app/components/rich-text-editor";
+import { Button, ButtonLink, Input } from "@/app/components/ui";
+import AdminSidebar from "../../admin-sidebar";
 
 type AdminError =
   | { type: "api"; message: string }
-  | { type: "saveFailed" | "saveConnectionError" | "deleteFailed" | "deleteConnectionError" | "signOutFailed" | "signOutConnectionError" };
+  | { type: "saveFailed" | "saveConnectionError" | "deleteFailed" | "deleteConnectionError" };
 type Notice = "savedPublished" | "savedDraft" | "deleted";
 
 function emptyForm(contentType: ContentType): Record<string, unknown> {
   return Object.fromEntries(contentType.fields.map(f => [f.name, f.type === "boolean" ? false : ""]));
 }
 
-function FieldInput({ field, value, onChange, locale, draftHint }: { field: FieldDef; value: unknown; onChange: (value: unknown) => void; locale: Locale; draftHint: string }) {
+function FieldInput({ field, value, format, onChange, locale, draftHint, disabled }: { field: FieldDef; value: unknown; format: ReturnType<typeof getTextFormat>; onChange: (value: unknown, richText?: boolean) => void; locale: Locale; draftHint: string; disabled: boolean }) {
   const id = `field-${field.name}`;
   if (field.type === "boolean") {
     return <><label className="checkbox-label" htmlFor={id}><input id={id} type="checkbox" checked={Boolean(value)} onChange={e => onChange(e.target.checked)} />{locale === "sv" ? field.labelSv : field.label}</label><p className="publish-hint">{draftHint}</p></>;
   }
   if (field.type === "textarea") {
-    return <Textarea id={id} name={field.name} lang={field.language} required={field.required} rows={9} value={String(value ?? "")} onChange={e => onChange(e.target.value)} />;
+    return <RichTextEditor id={id} labelId={`${id}-label`} language={field.language} required={field.required} value={String(value ?? "")} format={format} disabled={disabled} onChange={value => onChange(value, true)} />;
   }
   return <Input id={id} name={field.name} lang={field.language} type={field.type === "number" ? "number" : "text"} required={field.required} value={String(value ?? "")} onChange={e => onChange(field.type === "number" ? (e.target.value === "" ? "" : e.target.valueAsNumber) : e.target.value)} />;
 }
@@ -35,16 +37,16 @@ function FieldInput({ field, value, onChange, locale, draftHint }: { field: Fiel
 export default function CollectionClient({ contentType, items }: { contentType: ContentType; items: ContentItem[] }) {
   const router = useRouter();
   const locale = useLocale();
-  const { admin: text, common } = useMessages();
+  const { admin: text } = useMessages();
   const editorRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState<Record<string, unknown>>(emptyForm(contentType));
   const [editing, setEditing] = useState<number | null>(null);
+  const [editorVersion, setEditorVersion] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<AdminError | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
-  const [signingOut, setSigningOut] = useState(false);
   const isPosts = contentType.name === "posts";
   const published = items.filter(item => item.published).length;
   const titleField = contentType.fields.find(f => f.name === "title") ?? contentType.fields[0];
@@ -53,6 +55,7 @@ export default function CollectionClient({ contentType, items }: { contentType: 
   const bodyField = contentType.fields.find(f => f.type === "textarea");
   const previewTitle = isPosts ? getPostField(form, "title", locale) : { text: String(form[titleField.name] ?? ""), language: undefined };
   const previewBody = isPosts ? getPostField(form, "content", locale) : { text: bodyField ? String(form[bodyField.name] ?? "") : "", language: undefined };
+  const previewBodyField = isPosts && previewBody.language === "sv" ? "contentSv" : bodyField?.name;
   const singular = (locale === "sv" ? contentType.singularLabelSv : contentType.singularLabel).toLocaleLowerCase(locale);
   const errorField = error?.type === "api" ? contentType.fields.find(field => `${field.label} is required` === error.message) : undefined;
   const errorMessage = error?.type === "api"
@@ -72,6 +75,7 @@ export default function CollectionClient({ contentType, items }: { contentType: 
     } : emptyForm(contentType));
     setError(null);
     setNotice(null);
+    setEditorVersion(version => version + 1);
     setShowForm(true);
     requestAnimationFrame(() => {
       if (document.activeElement !== previouslyFocused) return;
@@ -80,9 +84,10 @@ export default function CollectionClient({ contentType, items }: { contentType: 
     });
   }
 
-  function handleFieldChange(field: FieldDef, value: unknown) {
+  function handleFieldChange(field: FieldDef, value: unknown, richText = false) {
     setForm(prev => {
       const next = { ...prev, [field.name]: value };
+      if (richText) next[`${field.name}Format`] = "markdown";
       if (editing === null && field.type !== "slug") {
         const slugField = contentType.fields.find(f => f.type === "slug" && f.slugFrom === field.name);
         if (slugField) next[slugField.name] = slugify(String(value ?? ""));
@@ -93,9 +98,15 @@ export default function CollectionClient({ contentType, items }: { contentType: 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setNotice(null);
+    const missingBody = contentType.fields.find(field => field.type === "textarea" && field.required && (typeof form[field.name] !== "string" || !String(form[field.name]).trim()));
+    if (missingBody) {
+      setError({ type: "api", message: `${missingBody.label} is required` });
+      document.getElementById(`field-${missingBody.name}`)?.focus();
+      return;
+    }
+    setLoading(true);
     try {
       const res = await fetch(editing === null ? `/api/collections/${contentType.name}` : `/api/collections/${contentType.name}/${editing}`, {
         method: editing === null ? "POST" : "PATCH",
@@ -154,36 +165,9 @@ export default function CollectionClient({ contentType, items }: { contentType: 
     }
   }
 
-  async function handleLogout() {
-    setSigningOut(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
-      if (!res.ok) {
-        setError({ type: "signOutFailed" });
-        return;
-      }
-      router.push("/admin/login");
-      router.refresh();
-    } catch {
-      setError({ type: "signOutConnectionError" });
-    } finally {
-      setSigningOut(false);
-    }
-  }
-
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <Logo homeLabel={common.home} /><p className="eyebrow">{text.workspace}</p>
-        {contentTypes.map(ct => <Link key={ct.name} href={`/admin/collections/${ct.name}`} aria-current={ct.name === contentType.name ? "page" : undefined}>{locale === "sv" ? ct.labelSv : ct.label}</Link>)}
-        <FootballMark className="sidebar-mark" />
-        <div className="sidebar-bottom">
-          <Link href="/">{text.viewWebsite} <Arrow diagonal /></Link>
-          <Button variant="text" onClick={handleLogout} disabled={signingOut}>{signingOut ? text.signingOut : text.signOut}</Button>
-          <LanguageSwitcher />
-        </div>
-      </aside>
+      <AdminSidebar activeCollection={contentType.name} />
       <main className="admin-main">
         <div className="admin-topbar"><span>{text.teamSpace}</span><span>{text.keepMoving}</span></div>
         <div className="admin-heading">
@@ -204,8 +188,8 @@ export default function CollectionClient({ contentType, items }: { contentType: 
               {isPosts && <p className="muted text-xs">{text.translationHint}</p>}
               {contentType.fields.map(field => (
                 <div key={field.name}>
-                  {field.type !== "boolean" && <label htmlFor={`field-${field.name}`} className="field-label">{locale === "sv" ? field.labelSv : field.label}{field.required ? " *" : ""}</label>}
-                  <FieldInput field={field} locale={locale} draftHint={text.draftHint} value={form[field.name]} onChange={value => handleFieldChange(field, value)} />
+                  {field.type !== "boolean" && <label id={`field-${field.name}-label`} htmlFor={`field-${field.name}`} className="field-label">{locale === "sv" ? field.labelSv : field.label}{field.required ? " *" : ""}</label>}
+                  <FieldInput key={`${field.name}-${editorVersion}`} field={field} locale={locale} draftHint={text.draftHint} value={form[field.name]} format={getTextFormat(form, field.name)} disabled={loading} onChange={(value, richText) => handleFieldChange(field, value, richText)} />
                 </div>
               ))}
               {isPosts && <p className="muted text-xs">{text.visibilityHint}</p>}
@@ -219,7 +203,7 @@ export default function CollectionClient({ contentType, items }: { contentType: 
               <FootballMark className="preview-mark" />
               <p className="eyebrow accent">{isPosts ? text.latestFrom : locale === "sv" ? contentType.singularLabelSv : contentType.singularLabel}</p>
               {previewTitle.text.trim() ? <h3 lang={previewTitle.language}>{previewTitle.text}</h3> : <h3><span className="muted">{text.previewTitle}</span></h3>}
-              {previewBody.text.trim() ? <p className="preview-body" lang={previewBody.language}>{previewBody.text}</p> : <p className="preview-body muted">{text.previewBody}</p>}
+              {previewBody.text.trim() ? <RichContent className="preview-body" language={previewBody.language} text={previewBody.text} format={previewBodyField ? getTextFormat(form, previewBodyField) : "plain"} /> : <p className="preview-body muted">{text.previewBody}</p>}
               {isPosts && slugField && <p className="preview-url">/news/{String(form[slugField.name] ?? "") || text.previewSlug}</p>}
             </aside>
           </div>

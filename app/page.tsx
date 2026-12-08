@@ -8,25 +8,39 @@ import Updates from "./components/updates";
 import { getPublishedPosts } from "@/lib/posts";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { getHeroField, type HeroField } from "@/lib/site-content";
+import { getHeroContent } from "@/lib/site-content-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [posts, locale] = await Promise.all([getPublishedPosts(3), getLocale()]);
+  const [posts, locale, hero] = await Promise.all([getPublishedPosts(3), getLocale(), getHeroContent()]);
   const { home: text } = getMessages(locale);
+  const field = (name: HeroField) => getHeroField(hero.copy, name, locale);
+  const headline = field("headline");
+  const accent = field("accent");
+  const description = field("description");
+  const eyebrow = field("eyebrow");
+  const primaryButton = field("primaryButton");
+  const secondaryButton = field("secondaryButton");
+  const footnote = field("footnote");
+  const stampTop = field("stampTop");
+  const stampBottom = field("stampBottom");
+  const caption = field("caption");
+  const imageAlt = field("imageAlt");
 
   return (
     <>
       <section className="hero">
-        <div className="hero-image"><Image src="/images/football-player.jpg" alt={text.imageAlt} fill preload sizes="(max-width: 760px) 100vw, 60vw" /></div>
+        <div className="hero-image"><Image src={hero.imageVersion ? `/api/hero-image?v=${hero.imageVersion}` : "/images/football-player.jpg"} alt={imageAlt.text} lang={imageAlt.language} fill preload unoptimized={Boolean(hero.imageVersion)} sizes="(max-width: 760px) 100vw, 60vw" /></div>
         <div className="wrap hero-content">
-          <p className="eyebrow"><span className="status-dot" /> {text.eyebrow}</p>
-          <h1>{text.heroFirst}<br />{text.heroSecond}<br />{text.heroThird} <em>{text.heroAccent}</em></h1>
-          <p className="hero-copy">{text.copyFirst}<br />{text.copySecond}<br />{text.copyThird}</p>
-          <div className="hero-actions"><ButtonLink href="#download">{text.getApp} <Arrow diagonal /></ButtonLink><ButtonLink href="/projects" variant="text">{text.explore} <Arrow /></ButtonLink></div>
-          <p className="hero-footnote"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="m5 8 2 2 4-4"/></svg> {text.free} <span>·</span> iOS & Android</p>
-          <div className="hero-stamp"><span>{text.byPlayers}</span><FootballMark /><span>{text.forPlayers}</span></div>
-          <div className="hero-caption">{text.caption}<span className="hero-index">01 / VAMOS</span></div>
+          <p className="eyebrow"><span className="status-dot" /> <span lang={eyebrow.language}>{eyebrow.text}</span></p>
+          <h1><span lang={headline.language}>{headline.text}</span>{accent.text && <> <em lang={accent.language}>{accent.text}</em></>}</h1>
+          <p className="hero-copy" lang={description.language}>{description.text}</p>
+          <div className="hero-actions">{primaryButton.text && <ButtonLink href="#download" lang={primaryButton.language}>{primaryButton.text} <Arrow diagonal /></ButtonLink>}{secondaryButton.text && <ButtonLink href="/projects" variant="text" lang={secondaryButton.language}>{secondaryButton.text} <Arrow /></ButtonLink>}</div>
+          <p className="hero-footnote"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="m5 8 2 2 4-4"/></svg> <span lang={footnote.language}>{footnote.text}</span> <span>·</span> iOS & Android</p>
+          <div className="hero-stamp"><span lang={stampTop.language}>{stampTop.text}</span><FootballMark /><span lang={stampBottom.language}>{stampBottom.text}</span></div>
+          <div className="hero-caption"><span lang={caption.language}>{caption.text}</span><span className="hero-index">01 / VAMOS</span></div>
         </div>
       </section>
       <div className="training-strip" aria-label={text.stripLabel}>

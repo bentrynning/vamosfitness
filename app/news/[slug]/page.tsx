@@ -6,7 +6,9 @@ import Link from "next/link";
 import { formatDate, getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { getPostField } from "@/lib/post-localization";
+import { getTextFormat } from "@/lib/rich-text";
 import Download from "@/app/components/download";
+import RichContent from "@/app/components/rich-content";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +46,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
           <time dateTime={post.createdAt.toISOString()}>{formatDate(post.createdAt, locale)}</time> / {text.from}
         </p>
         <h1 lang={title.language}>{title.text}</h1>
-        <div className="article-body" lang={content.language}>{content.text}</div>
+        <RichContent className="article-body" language={content.language} text={content.text} format={getTextFormat(post.data, content.language === "sv" ? "contentSv" : "content")} />
       </article>
       <Download locale={locale} />
     </>

@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { contentItems } from "@/db/schema";
 import { getContentType } from "@/lib/content-types";
 import { getSession } from "@/lib/auth";
+import { getTextFormats } from "@/lib/rich-text";
 import { and, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -64,7 +65,7 @@ export async function POST(
 
   // All field values live in the data JSON blob.
   // slug and published are also stored separately for efficient querying.
-  const data: Record<string, unknown> = {};
+  const data: Record<string, unknown> = getTextFormats(body, contentType.fields);
   for (const field of contentType.fields) {
     data[field.name] = body[field.name] ?? (field.type === "boolean" ? false : "");
   }
