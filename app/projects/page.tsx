@@ -1,6 +1,7 @@
 import Download from "../components/download";
 import Training from "../components/training";
-import { ButtonLink } from "../components/ui";
+import { Accent, ButtonLink } from "../components/ui";
+import { DetailRow, PageHeading, Section } from "../components/page-layout";
 import { Arrow } from "../components/brand";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -15,12 +16,16 @@ export default async function TrainingPage() {
   const { trainingPage: text } = getMessages(locale);
   return (
     <>
-      <section className="wrap page-heading"><p className="eyebrow">{text.eyebrow}</p><h1>{text.heading}<br /><em className="accent">{text.accent}</em></h1><p>{text.intro}</p></section>
-      <section className="wrap section training-section"><Training locale={locale} /></section>
-      <section className="wrap section training-section">
-        {text.details.map((item, index) => <section id={item.id} className="training-detail" key={item.id}><span>{String(index + 1).padStart(2, "0")}</span><h2>{item.title}</h2><div><p>{item.copy}</p><ButtonLink href="/#download" variant="text">{text.explore} <Arrow diagonal /></ButtonLink></div></section>)}
+      <PageHeading eyebrow={text.eyebrow} title={<>{text.heading}<br /><Accent>{text.accent}</Accent></>} intro={text.intro} />
+      <Section tight><Training locale={locale} /></Section>
+      <Section tight>
+        {text.details.map((item, index) => (
+          <DetailRow key={item.id} id={item.id} index={index} title={item.title} copy={item.copy}>
+            <ButtonLink href="/#download" variant="text">{text.explore} <Arrow diagonal /></ButtonLink>
+          </DetailRow>
+        ))}
         <ButtonLink href="/news" variant="outline">{text.latest} <Arrow /></ButtonLink>
-      </section>
+      </Section>
       <Download locale={locale} />
     </>
   );

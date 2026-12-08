@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { Arrow } from "@/app/components/brand";
 import { useMessages } from "@/app/components/locale-provider";
 import RichTextEditor from "@/app/components/rich-text-editor";
-import { Button, ButtonLink, Input, Textarea } from "@/app/components/ui";
+import { Button, ButtonGroup, ButtonLink, Checkbox, FieldLabel, FormMessage, Hint, Input, Textarea } from "@/app/components/ui";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n";
 import {
   heroFieldLimits,
@@ -20,7 +21,7 @@ import {
   type PrivacyContent,
   type SiteSection,
 } from "@/lib/site-content";
-import AdminSidebar from "../../admin-sidebar";
+import { AdminHeader, AdminShell, EditorPanel, PanelTitle } from "../../admin-ui";
 
 type SaveError = "invalidContent" | "invalidImage" | "imageTooLarge" | "saveFailed" | "saveConnectionError" | "sessionExpired";
 type SaveResult = { ok: true; imageVersion?: string | null } | { ok: false; error: SaveError };
@@ -66,26 +67,40 @@ async function saveSiteContent(section: SiteSection, content: FormData): Promise
   return { ok: true };
 }
 
-function EditorLayout({ section, children }: { section: SiteSection; children: React.ReactNode }) {
+function EditorLayout({ section, saving, error, saved, onSubmit, children }: {
+  section: SiteSection;
+  saving: boolean;
+  error: SaveError | null;
+  saved: boolean;
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  children: React.ReactNode;
+}) {
   const { admin, siteEditor: text } = useMessages();
   const hero = section === "hero";
   return (
-    <div className="admin-shell">
-      <AdminSidebar activeSection={section} />
-      <main className="admin-main">
-        <div className="admin-topbar"><span>{admin.teamSpace}</span><span>{admin.keepMoving}</span></div>
-        <div className="admin-heading">
-          <div>
-            <p className="eyebrow accent">{text.navigation}</p>
-            <h1>{hero ? text.heroTitle : text.privacyTitle}</h1>
-            <p>{hero ? text.heroIntro : text.privacyIntro}</p>
-          </div>
-          <ButtonLink href={hero ? "/" : "/privacy-notice"} variant="outline" target="_blank" rel="noopener noreferrer">{text.viewPage} <Arrow diagonal /></ButtonLink>
-        </div>
-        {children}
-      </main>
-    </div>
+    <AdminShell activeSection={section}>
+      <AdminHeader
+        eyebrow={text.navigation}
+        title={hero ? text.heroTitle : text.privacyTitle}
+        intro={hero ? text.heroIntro : text.privacyIntro}
+        action={<ButtonLink size="adaptive" href={hero ? "/" : "/privacy-notice"} variant="outline" target="_blank" rel="noopener noreferrer">{text.viewPage} <Arrow diagonal /></ButtonLink>}
+      />
+      <EditorPanel className="max-w-240" onSubmit={onSubmit}>
+        <fieldset className="flex min-w-0 flex-col gap-6.5" disabled={saving}>{children}</fieldset>
+        {error && <FormMessage tone="error" className="text-[14px]">{text[error]}</FormMessage>}
+        {saved && <FormMessage tone="success" className="text-[14px]">{text.saved}</FormMessage>}
+        <ButtonGroup><Button type="submit" disabled={saving}>{saving ? admin.saving : admin.saveChanges} <Arrow /></Button></ButtonGroup>
+      </EditorPanel>
+    </AdminShell>
   );
+}
+
+function SiteLabel({ className, ...props }: React.ComponentProps<"label">) {
+  return <FieldLabel className={cn("text-[14px]", className)} {...props} />;
+}
+
+function FieldGrid({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("grid grid-cols-1 gap-5 tablet:grid-cols-2", className)} {...props} />;
 }
 
 const mainHeroFields: HeroField[] = ["eyebrow", "headline", "accent", "description", "imageAlt"];
@@ -110,8 +125,8 @@ function HeroFields({ language, copy, onChange }: {
       onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(name, event.target.value),
     };
     return (
-      <div key={name} className={name === "description" ? "site-field-wide" : undefined}>
-        <label className="field-label" htmlFor={id}>{text.fields[name]}{required ? " *" : ""}</label>
+      <div key={name} className={name === "description" ? "tablet:col-span-full" : undefined}>
+        <SiteLabel htmlFor={id}>{text.fields[name]}{required ? " *" : ""}</SiteLabel>
         {name === "headline" || name === "description"
           ? <Textarea {...props} rows={name === "headline" ? 3 : 4} />
           : <Input {...props} type="text" />}
@@ -120,12 +135,12 @@ function HeroFields({ language, copy, onChange }: {
   }
 
   return (
-    <fieldset className="site-language">
-      <legend>{language === "en" ? text.english : text.swedish}</legend>
-      <div className="site-fields">{mainHeroFields.map(field)}</div>
-      <details className="site-extra-fields">
-        <summary>{text.extraText}</summary>
-        <div className="site-fields">{extraHeroFields.map(field)}</div>
+    <fieldset className="min-w-0 border-t border-line pt-5">
+      <legend className="pr-3 font-heading text-[26px] font-bold">{language === "en" ? text.english : text.swedish}</legend>
+      <FieldGrid>{mainHeroFields.map(field)}</FieldGrid>
+      <details className="mt-5">
+        <summary className="cursor-pointer text-[14px] font-semibold text-foreground">{text.extraText}</summary>
+        <FieldGrid className="mt-5">{extraHeroFields.map(field)}</FieldGrid>
       </details>
     </fieldset>
   );
@@ -133,7 +148,7 @@ function HeroFields({ language, copy, onChange }: {
 
 export function HeroEditor({ initial }: { initial: HeroContent }) {
   const router = useRouter();
-  const { admin, siteEditor: text } = useMessages();
+  const { siteEditor: text } = useMessages();
   const [copy, setCopy] = useState(initial.copy);
   const [imageVersion, setImageVersion] = useState(initial.imageVersion);
   const [image, setImage] = useState<File | null>(null);
@@ -213,36 +228,29 @@ export function HeroEditor({ initial }: { initial: HeroContent }) {
     : "/images/football-player.jpg");
 
   return (
-    <EditorLayout section="hero">
-      <form className="editor site-editor" onSubmit={handleSubmit}>
-        <fieldset className="site-editor-content" disabled={saving}>
-          <div>
-            <h2>{text.image}</h2>
-            <div className="site-image-editor">
-              <div className="site-image-preview"><Image src={imageSrc} alt={text.imagePreview} fill sizes="(max-width: 760px) 100vw, 420px" unoptimized /></div>
-              <div className="site-image-controls">
-                <label className="field-label" htmlFor="hero-image">{text.image}</label>
-                <Input ref={fileInput} id="hero-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} aria-describedby="hero-image-help" />
-                <p id="hero-image-help" className="site-hint">{text.imageHelp}</p>
-                <label className="checkbox-label"><input type="checkbox" checked={resetImage} onChange={(event) => toggleReset(event.target.checked)} />{text.restoreImage}</label>
-              </div>
-            </div>
+    <EditorLayout section="hero" saving={saving} error={error} saved={saved} onSubmit={handleSubmit}>
+      <div>
+        <PanelTitle>{text.image}</PanelTitle>
+        <div className="mt-4.5 grid grid-cols-1 gap-6 tablet:grid-cols-2">
+          <div className="relative aspect-16/10 overflow-hidden bg-background"><Image src={imageSrc} alt={text.imagePreview} fill sizes="(max-width: 760px) 100vw, 420px" unoptimized className="object-cover" /></div>
+          <div className="min-w-0">
+            <SiteLabel htmlFor="hero-image">{text.image}</SiteLabel>
+            <Input ref={fileInput} id="hero-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} aria-describedby="hero-image-help" />
+            <Hint id="hero-image-help" className="mb-5 mt-2.5">{text.imageHelp}</Hint>
+            <Checkbox checked={resetImage} onChange={(event) => toggleReset(event.target.checked)}>{text.restoreImage}</Checkbox>
           </div>
-          <p className="site-hint">{text.heroTranslationHint} {text.requiredHint}</p>
-          <HeroFields language="en" copy={copy} onChange={(field, value) => setField("en", field, value)} />
-          <HeroFields language="sv" copy={copy} onChange={(field, value) => setField("sv", field, value)} />
-        </fieldset>
-        {error && <p className="form-error" role="alert">{text[error]}</p>}
-        {saved && <p className="form-success" role="status">{text.saved}</p>}
-        <div className="editor-actions"><Button type="submit" disabled={saving}>{saving ? admin.saving : admin.saveChanges} <Arrow /></Button></div>
-      </form>
+        </div>
+      </div>
+      <Hint>{text.heroTranslationHint} {text.requiredHint}</Hint>
+      <HeroFields language="en" copy={copy} onChange={(field, value) => setField("en", field, value)} />
+      <HeroFields language="sv" copy={copy} onChange={(field, value) => setField("sv", field, value)} />
     </EditorLayout>
   );
 }
 
 export function PrivacyEditor({ initial }: { initial: PrivacyContent }) {
   const router = useRouter();
-  const { admin, siteEditor: text } = useMessages();
+  const { siteEditor: text } = useMessages();
   const [content, setContent] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<SaveError | null>(null);
@@ -270,23 +278,16 @@ export function PrivacyEditor({ initial }: { initial: PrivacyContent }) {
   }
 
   return (
-    <EditorLayout section="privacy">
-      <form className="editor site-editor" onSubmit={handleSubmit}>
-        <fieldset className="site-editor-content" disabled={saving}>
-          <p className="site-hint">{text.markdownHint} {text.privacyTranslationHint} {text.requiredHint}</p>
-          <div>
-            <label id="privacy-en-label" className="field-label" htmlFor="privacy-en">{text.english} {text.notice} *</label>
-            <RichTextEditor id="privacy-en" labelId="privacy-en-label" language="en" required large disabled={saving} maxLength={privacyContentLimit} value={content.content} format="markdown" onChange={(value) => { setContent(current => ({ ...current, content: value })); setSaved(false); }} />
-          </div>
-          <div>
-            <label id="privacy-sv-label" className="field-label" htmlFor="privacy-sv">{text.swedish} {text.notice}</label>
-            <RichTextEditor id="privacy-sv" labelId="privacy-sv-label" language="sv" large disabled={saving} maxLength={privacyContentLimit} value={content.contentSv} format="markdown" onChange={(value) => { setContent(current => ({ ...current, contentSv: value })); setSaved(false); }} />
-          </div>
-        </fieldset>
-        {error && <p className="form-error" role="alert">{text[error]}</p>}
-        {saved && <p className="form-success" role="status">{text.saved}</p>}
-        <div className="editor-actions"><Button type="submit" disabled={saving}>{saving ? admin.saving : admin.saveChanges} <Arrow /></Button></div>
-      </form>
+    <EditorLayout section="privacy" saving={saving} error={error} saved={saved} onSubmit={handleSubmit}>
+      <Hint>{text.markdownHint} {text.privacyTranslationHint} {text.requiredHint}</Hint>
+      <div>
+        <SiteLabel id="privacy-en-label" htmlFor="privacy-en">{text.english} {text.notice} *</SiteLabel>
+        <RichTextEditor id="privacy-en" labelId="privacy-en-label" language="en" required large disabled={saving} maxLength={privacyContentLimit} value={content.content} format="markdown" onChange={(value) => { setContent(current => ({ ...current, content: value })); setSaved(false); }} />
+      </div>
+      <div>
+        <SiteLabel id="privacy-sv-label" htmlFor="privacy-sv">{text.swedish} {text.notice}</SiteLabel>
+        <RichTextEditor id="privacy-sv" labelId="privacy-sv-label" language="sv" large disabled={saving} maxLength={privacyContentLimit} value={content.contentSv} format="markdown" onChange={(value) => { setContent(current => ({ ...current, contentSv: value })); setSaved(false); }} />
+      </div>
     </EditorLayout>
   );
 }

@@ -2,7 +2,8 @@ import { db } from "@/db";
 import { contentItems } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { ButtonLink, Eyebrow } from "@/app/components/ui";
+import { Article, ArticleTitle } from "@/app/components/page-layout";
 import { formatDate, getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { getPostField } from "@/lib/post-localization";
@@ -35,19 +36,19 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <article className="wrap article">
-        <Link href="/news" className="button button-text">
+      <Article>
+        <ButtonLink href="/news" variant="text">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
           {text.allUpdates}
-        </Link>
-        <p className="eyebrow">
+        </ButtonLink>
+        <Eyebrow className="mt-11.25 text-accent">
           <time dateTime={post.createdAt.toISOString()}>{formatDate(post.createdAt, locale)}</time> / {text.from}
-        </p>
-        <h1 lang={title.language}>{title.text}</h1>
-        <RichContent className="article-body" language={content.language} text={content.text} format={getTextFormat(post.data, content.language === "sv" ? "contentSv" : "content")} />
-      </article>
+        </Eyebrow>
+        <ArticleTitle lang={title.language}>{title.text}</ArticleTitle>
+        <RichContent article className="max-tablet:text-[16px]" language={content.language} text={content.text} format={getTextFormat(post.data, content.language === "sv" ? "contentSv" : "content")} />
+      </Article>
       <Download locale={locale} />
     </>
   );

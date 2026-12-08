@@ -1,5 +1,7 @@
 import AppFeature from "../components/app-feature";
 import Download from "../components/download";
+import { DetailRow, PageHeading, Section } from "../components/page-layout";
+import { Accent } from "../components/ui";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -13,11 +15,11 @@ export default async function AppPage() {
   const { appPage: text } = getMessages(locale);
   return (
     <>
-      <section className="wrap page-heading"><p className="eyebrow">{text.eyebrow}</p><h1>{text.heading}<br /><em className="accent">{text.accent}</em></h1><p>{text.intro}</p></section>
+      <PageHeading eyebrow={text.eyebrow} title={<>{text.heading}<br /><Accent>{text.accent}</Accent></>} intro={text.intro} />
       <AppFeature locale={locale} />
-      <section className="wrap section">
-        {text.details.map((item, index) => <div className="training-detail" key={index}><span>{String(index + 1).padStart(2, "0")}</span><h2>{item.title}</h2><div><p>{item.copy}</p></div></div>)}
-      </section>
+      <Section>
+        {text.details.map((item, index) => <DetailRow key={index} as="div" index={index} title={item.title} copy={item.copy} />)}
+      </Section>
       <Download locale={locale} />
     </>
   );

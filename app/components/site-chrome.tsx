@@ -14,7 +14,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Nav />
-      <a className="skip-link" href="#main-content">{common.skipToContent}</a>
+      <a className="fixed left-2.5 top-2.5 z-100 translate-y-[-200%] bg-accent p-3 text-background focus:translate-y-0" href="#main-content">{common.skipToContent}</a>
       <main id="main-content">{children}</main>
       <Footer />
     </>

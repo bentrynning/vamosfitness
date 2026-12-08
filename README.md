@@ -26,34 +26,40 @@ A promotion website and publishing workspace for the Vamos Football Fitness app.
 ## Getting Started
 
 1. **Install dependencies**
+
    ```bash
    bun install  # or npm install
    ```
 
 2. **Configure environment**
+
    ```bash
    cp .env.example .env.local
    # Edit .env.local and set JWT_SECRET
    ```
 
 3. **Create the schema in a new local database**
+
    ```bash
    DATABASE_URL=file:local.db
    DATABASE_AUTH_TOKEN= your token
    ```
+
    For an existing database created with `db:push`, do not run the initial migration without first baselining its migration history. Continue using `bun run db:push` for that database until it has been baselined.
 
 4. **Run the dev server**
+
    ```bash
    bun run dev
    ```
 
 5. **Create your admin user**
+
    Visit [http://localhost:3000/admin/setup](http://localhost:3000/admin/setup)
 
 ## Project Structure
 
-```
+```text
 app/
 ├── page.tsx              # Home
 ├── services/             # App features

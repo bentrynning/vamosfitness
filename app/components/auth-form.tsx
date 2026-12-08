@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Arrow, FootballMark, Logo } from "./brand";
-import { Button, Input } from "./ui";
+import { Button, Eyebrow, FieldLabel, FormMessage, Input } from "./ui";
 import LanguageSwitcher from "./language-switcher";
 import { useLocale, useMessages } from "./locale-provider";
 import { translateApiError } from "@/lib/i18n";
@@ -51,28 +51,33 @@ export default function AuthForm({ mode }: { mode: "login" | "setup" }) {
   }
 
   return (
-    <div className="auth-shell">
-      <aside className="auth-brand-panel">
-        <Logo homeLabel={common.home} /><FootballMark />
-        <h2>{text.brandFirst}<br />{text.brandSecond}<br />{text.brandThird && <>{text.brandThird} </>}<em>{text.brandAccent}</em></h2>
-        <p>{text.workspace}</p>
+    <div className="grid min-h-svh grid-cols-1 tablet:grid-cols-2">
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-accent p-6.25 text-background tablet:p-10 laptop:px-15 laptop:py-12.5">
+        <Logo homeLabel={common.home} inverse />
+        <FootballMark motion="orbit" className="absolute -right-25 top-1/4 hidden size-107.5 text-background opacity-[0.13] tablet:block" />
+        <h2 className="relative mt-25 hidden text-[clamp(60px,6vw,96px)] font-extrabold uppercase leading-[0.92] tablet:block">{text.brandFirst}<br />{text.brandSecond}<br />{text.brandThird && <>{text.brandThird} </>}<em>{text.brandAccent}</em></h2>
+        <p className="mt-12.5 hidden text-[12px] tablet:block">{text.workspace}</p>
       </aside>
-      <main className="auth-form-panel">
-        <div>
-          <LanguageSwitcher />
-          <p className="eyebrow accent">{text.access}</p>
-          <h1>{setup ? text.setupHeading : text.loginHeading}</h1>
-          <p>{setup ? text.setupCopy : text.loginCopy}</p>
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div><label className="field-label" htmlFor="email">{text.email}</label><Input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
-            <div><label className="field-label" htmlFor="password">{setup ? text.setupPassword : text.password}</label><Input id="password" name="password" type="password" autoComplete={setup ? "new-password" : "current-password"} required minLength={setup ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} /></div>
-            {error && <p role="alert" className="form-error">{errorMessage}</p>}
+      <main className="flex flex-col items-center justify-center px-6.25 pb-17.5 pt-12.5 tablet:px-10 tablet:py-15">
+        <div className="w-full max-w-92.5">
+          <LanguageSwitcher className="mb-8 ml-auto flex w-fit" />
+          <Eyebrow className="text-[13px] text-muted">{text.access}</Eyebrow>
+          <h1 className="my-4.5 text-[48px] uppercase leading-none">{setup ? text.setupHeading : text.loginHeading}</h1>
+          <p className="text-[13px] text-muted">{setup ? text.setupCopy : text.loginCopy}</p>
+          <form onSubmit={handleSubmit} className="mt-8.75 flex flex-col gap-5.25">
+            <div><FieldLabel htmlFor="email">{text.email}</FieldLabel><Input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
+            <div><FieldLabel htmlFor="password">{setup ? text.setupPassword : text.password}</FieldLabel><Input id="password" name="password" type="password" autoComplete={setup ? "new-password" : "current-password"} required minLength={setup ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} /></div>
+            {error && <FormMessage tone="error">{errorMessage}</FormMessage>}
             <Button type="submit" disabled={loading}>{loading ? (setup ? text.creating : text.signingIn) : (setup ? text.createAccount : text.signIn)}<Arrow /></Button>
           </form>
-          <div className="auth-bottom">{setup ? <>{text.alreadySetup} <Link href="/admin/login">{text.signInLink}</Link></> : <>{text.firstTime} <Link href="/admin/setup">{text.setupLink}</Link></>}</div>
-          <div className="auth-bottom"><Link href="/">{text.back}</Link></div>
+          <AuthFootnote>{setup ? <>{text.alreadySetup} <Link href="/admin/login">{text.signInLink}</Link></> : <>{text.firstTime} <Link href="/admin/setup">{text.setupLink}</Link></>}</AuthFootnote>
+          <AuthFootnote><Link href="/">{text.back}</Link></AuthFootnote>
         </div>
       </main>
     </div>
   );
+}
+
+function AuthFootnote({ children }: { children: React.ReactNode }) {
+  return <div className="mt-6.25 text-center text-[12px] text-muted [&_a]:text-foreground">{children}</div>;
 }

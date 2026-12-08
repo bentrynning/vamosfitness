@@ -6,11 +6,11 @@ import { formatDate, resolveLocale } from "./i18n";
 import { getPostField } from "./post-localization";
 
 describe("locale preferences", () => {
-  test("accepts supported languages and defaults invalid values to English", () => {
+  test("accepts supported languages and defaults invalid values to Swedish", () => {
     expect(resolveLocale("sv")).toBe("sv");
     expect(resolveLocale("en")).toBe("en");
-    expect(resolveLocale("fr")).toBe("en");
-    expect(resolveLocale(undefined)).toBe("en");
+    expect(resolveLocale("fr")).toBe("sv");
+    expect(resolveLocale(undefined)).toBe("sv");
   });
 
   test("formats dates in the selected language", () => {

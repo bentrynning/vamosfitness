@@ -1,4 +1,5 @@
-import ReactMarkdown from "react-markdown";
+import { Article, ArticleTitle } from "@/app/components/page-layout";
+import RichContent from "@/app/components/rich-content";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { getPostField } from "@/lib/post-localization";
@@ -17,11 +18,9 @@ export default async function PrivacyNoticePage() {
   const content = getPostField(notice, "content", locale);
 
   return (
-    <article className="wrap article privacy-article">
-      <h1>{metadata.privacyTitle}</h1>
-      <div className="privacy-body" lang={content.language}>
-        <ReactMarkdown>{content.text}</ReactMarkdown>
-      </div>
-    </article>
+    <Article>
+      <ArticleTitle>{metadata.privacyTitle}</ArticleTitle>
+      <RichContent article format="markdown" className="max-tablet:text-[16px]" language={content.language} text={content.text} />
+    </Article>
   );
 }

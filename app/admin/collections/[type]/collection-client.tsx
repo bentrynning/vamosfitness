@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { slugify, type ContentType, type FieldDef } from "@/lib/content-types";
 import type { ContentItem } from "@/db/schema";
@@ -11,8 +11,8 @@ import { Arrow, FootballMark } from "@/app/components/brand";
 import { useLocale, useMessages } from "@/app/components/locale-provider";
 import RichContent from "@/app/components/rich-content";
 import RichTextEditor from "@/app/components/rich-text-editor";
-import { Button, ButtonLink, Input } from "@/app/components/ui";
-import AdminSidebar from "../../admin-sidebar";
+import { Button, ButtonGroup, ButtonLink, Checkbox, Eyebrow, FieldLabel, FormMessage, Input } from "@/app/components/ui";
+import { AdminHeader, AdminShell, EditorPanel, PanelTitle, StatusBadge, SummaryStat } from "../../admin-ui";
 
 type AdminError =
   | { type: "api"; message: string }
@@ -26,7 +26,7 @@ function emptyForm(contentType: ContentType): Record<string, unknown> {
 function FieldInput({ field, value, format, onChange, locale, draftHint, disabled }: { field: FieldDef; value: unknown; format: ReturnType<typeof getTextFormat>; onChange: (value: unknown, richText?: boolean) => void; locale: Locale; draftHint: string; disabled: boolean }) {
   const id = `field-${field.name}`;
   if (field.type === "boolean") {
-    return <><label className="checkbox-label" htmlFor={id}><input id={id} type="checkbox" checked={Boolean(value)} onChange={e => onChange(e.target.checked)} />{locale === "sv" ? field.labelSv : field.label}</label><p className="publish-hint">{draftHint}</p></>;
+    return <><Checkbox id={id} checked={Boolean(value)} onChange={e => onChange(e.target.checked)}>{locale === "sv" ? field.labelSv : field.label}</Checkbox><p className="ml-7 mt-2.5 text-[11px] text-muted">{draftHint}</p></>;
   }
   if (field.type === "textarea") {
     return <RichTextEditor id={id} labelId={`${id}-label`} language={field.language} required={field.required} value={String(value ?? "")} format={format} disabled={disabled} onChange={value => onChange(value, true)} />;
@@ -166,62 +166,87 @@ export default function CollectionClient({ contentType, items }: { contentType: 
   }
 
   return (
-    <div className="admin-shell">
-      <AdminSidebar activeCollection={contentType.name} />
-      <main className="admin-main">
-        <div className="admin-topbar"><span>{text.teamSpace}</span><span>{text.keepMoving}</span></div>
-        <div className="admin-heading">
-          <div>
-            <p className="eyebrow accent">{isPosts ? text.postsEyebrow : text.notesEyebrow}</p>
-            <h1>{isPosts ? text.postsHeading : text.notesHeading} <em>{isPosts ? text.postsAccent : text.notesAccent}.</em></h1>
-            <p>{isPosts ? text.postsIntro : text.notesIntro}</p>
-          </div>
-          <Button onClick={() => openEditor()} disabled={loading}>+ {interpolate(text.newItem, { item: singular })}</Button>
-        </div>
-        <dl className="admin-summary"><div><dt>{text.total}</dt><dd>{items.length}</dd></div><div><dt>{text.live}</dt><dd className="accent">{published}</dd></div><div><dt>{text.drafts}</dt><dd>{items.length - published}</dd></div></dl>
-        {notice && <p className="form-success mb-5" role="status">{text[notice]}</p>}
-        {error && <p className="form-error mb-5" role="alert">{errorMessage}</p>}
-        {showForm && (
-          <div className="editor-grid">
-            <form ref={editorRef} onSubmit={handleSubmit} className="editor">
-              <h2>{editing === null ? text.fresh : text.editHeading} <em>{singular}.</em></h2>
-              {isPosts && <p className="muted text-xs">{text.translationHint}</p>}
-              {contentType.fields.map(field => (
-                <div key={field.name}>
-                  {field.type !== "boolean" && <label id={`field-${field.name}-label`} htmlFor={`field-${field.name}`} className="field-label">{locale === "sv" ? field.labelSv : field.label}{field.required ? " *" : ""}</label>}
-                  <FieldInput key={`${field.name}-${editorVersion}`} field={field} locale={locale} draftHint={text.draftHint} value={form[field.name]} format={getTextFormat(form, field.name)} disabled={loading} onChange={(value, richText) => handleFieldChange(field, value, richText)} />
-                </div>
-              ))}
-              {isPosts && <p className="muted text-xs">{text.visibilityHint}</p>}
-              <div className="editor-actions">
-                <Button type="submit" disabled={loading}>{loading ? text.saving : editing !== null ? text.saveChanges : form.published ? interpolate(text.publishItem, { item: singular }) : text.saveDraft}<Arrow /></Button>
-                <Button type="button" variant="outline" disabled={loading} onClick={() => { setShowForm(false); setEditing(null); setForm(emptyForm(contentType)); setError(null); }}>{text.cancel}</Button>
+    <AdminShell activeCollection={contentType.name}>
+      <AdminHeader
+        eyebrow={isPosts ? text.postsEyebrow : text.notesEyebrow}
+        title={<>{isPosts ? text.postsHeading : text.notesHeading} <em>{isPosts ? text.postsAccent : text.notesAccent}.</em></>}
+        intro={isPosts ? text.postsIntro : text.notesIntro}
+        action={<Button size="adaptive" onClick={() => openEditor()} disabled={loading}>+ {interpolate(text.newItem, { item: singular })}</Button>}
+      />
+      <dl className="mb-8.75 grid grid-cols-3 border-y border-line">
+        <SummaryStat label={text.total} value={items.length} />
+        <SummaryStat label={text.live} value={published} highlight />
+        <SummaryStat label={text.drafts} value={items.length - published} />
+      </dl>
+      {notice && <FormMessage tone="success" className="mb-5">{text[notice]}</FormMessage>}
+      {error && <FormMessage tone="error" className="mb-5">{errorMessage}</FormMessage>}
+      {showForm && (
+        <div className="mb-8.75 grid grid-cols-1 items-start gap-5 laptop:grid-cols-[minmax(0,1.35fr)_minmax(280px,1fr)]">
+          <EditorPanel ref={editorRef} onSubmit={handleSubmit}>
+            <PanelTitle>{editing === null ? text.fresh : text.editHeading} <em>{singular}.</em></PanelTitle>
+            {isPosts && <p className="text-[12px] text-muted">{text.translationHint}</p>}
+            {contentType.fields.map(field => (
+              <div key={field.name}>
+                {field.type !== "boolean" && <FieldLabel id={`field-${field.name}-label`} htmlFor={`field-${field.name}`}>{locale === "sv" ? field.labelSv : field.label}{field.required ? " *" : ""}</FieldLabel>}
+                <FieldInput key={`${field.name}-${editorVersion}`} field={field} locale={locale} draftHint={text.draftHint} value={form[field.name]} format={getTextFormat(form, field.name)} disabled={loading} onChange={(value, richText) => handleFieldChange(field, value, richText)} />
               </div>
-            </form>
-            <aside className="editor-preview" aria-label={text.preview}>
-              <div className="preview-head"><span className="eyebrow">{text.livePreview}</span><span className={`post-status ${form.published ? "published" : ""}`}>{form.published ? text.goesLive : text.privateDraft}</span></div>
-              <FootballMark className="preview-mark" />
-              <p className="eyebrow accent">{isPosts ? text.latestFrom : locale === "sv" ? contentType.singularLabelSv : contentType.singularLabel}</p>
-              {previewTitle.text.trim() ? <h3 lang={previewTitle.language}>{previewTitle.text}</h3> : <h3><span className="muted">{text.previewTitle}</span></h3>}
-              {previewBody.text.trim() ? <RichContent className="preview-body" language={previewBody.language} text={previewBody.text} format={previewBodyField ? getTextFormat(form, previewBodyField) : "plain"} /> : <p className="preview-body muted">{text.previewBody}</p>}
-              {isPosts && slugField && <p className="preview-url">/news/{String(form[slugField.name] ?? "") || text.previewSlug}</p>}
-            </aside>
-          </div>
-        )}
-        {items.length === 0 && !showForm && <div className="admin-empty"><FootballMark /><h2>{isPosts ? text.emptyPostsHeading : text.emptyNotesHeading}</h2><p>{isPosts ? text.emptyPostsCopy : text.emptyNotesCopy}</p><Button variant="outline" onClick={() => openEditor()}>{interpolate(text.createFirst, { item: singular })} <Arrow /></Button></div>}
-        <div>{items.map(item => {
-          const itemTitle = isPosts ? getPostField(item.data, "title", locale) : { text: String(item.data[titleField.name] ?? ""), language: undefined };
-          return (
-            <div key={item.id} className="post-row">
-              <div className="post-info">
-                <div className="post-title"><h2 lang={itemTitle.text ? itemTitle.language : undefined}>{itemTitle.text || text.untitled}</h2>{publishedField && <span className={`post-status ${item.published ? "published" : ""}`}>{item.published ? text.published : text.draft}</span>}</div>
-                <p>{slugField && `${isPosts ? "/news/" : ""}${item.slug ?? ""} · `}{text.updated} {formatDate(new Date(item.updatedAt), locale)}</p>
-              </div>
-              <div className="post-actions">{isPosts && item.published && <ButtonLink variant="text" href={`/news/${item.slug}`}>{text.view} <Arrow diagonal /></ButtonLink>}<Button variant="outline" disabled={loading || deleting !== null} onClick={() => openEditor(item)}>{text.edit}</Button><Button variant="danger" disabled={loading || deleting !== null} onClick={() => handleDelete(item)}>{deleting === item.id ? text.deleting : text.delete}</Button></div>
+            ))}
+            {isPosts && <p className="text-[12px] text-muted">{text.visibilityHint}</p>}
+            <ButtonGroup>
+              <Button type="submit" disabled={loading}>{loading ? text.saving : editing !== null ? text.saveChanges : form.published ? interpolate(text.publishItem, { item: singular }) : text.saveDraft}<Arrow /></Button>
+              <Button type="button" variant="outline" disabled={loading} onClick={() => { setShowForm(false); setEditing(null); setForm(emptyForm(contentType)); setError(null); }}>{text.cancel}</Button>
+            </ButtonGroup>
+          </EditorPanel>
+          <aside className="relative flex flex-col gap-3.5 overflow-hidden rounded-panel bg-accent p-5.5 text-background tablet:px-7 tablet:pb-7.5 tablet:pt-6.5 laptop:sticky laptop:top-6 laptop:min-h-90" aria-label={text.preview}>
+            <div className="relative flex items-center justify-between gap-3">
+              <Eyebrow as="span">{text.livePreview}</Eyebrow>
+              <StatusBadge live={Boolean(form.published)} inverse>{form.published ? text.goesLive : text.privateDraft}</StatusBadge>
             </div>
-          );
-        })}</div>
-      </main>
-    </div>
+            <FootballMark motion="orbit" className="absolute -right-17.5 -top-15 size-65 text-background opacity-[0.12]" />
+            <Eyebrow className="mt-7.5 opacity-70 laptop:mt-17.5">{isPosts ? text.latestFrom : locale === "sv" ? contentType.singularLabelSv : contentType.singularLabel}</Eyebrow>
+            {previewTitle.text.trim()
+              ? <PreviewTitle lang={previewTitle.language}>{previewTitle.text}</PreviewTitle>
+              : <PreviewTitle><span className="text-background/45">{text.previewTitle}</span></PreviewTitle>}
+            <div className="relative line-clamp-6 whitespace-pre-wrap text-[14px] wrap-anywhere">
+              {previewBody.text.trim()
+                ? <RichContent inheritColor language={previewBody.language} text={previewBody.text} format={previewBodyField ? getTextFormat(form, previewBodyField) : "plain"} />
+                : <p className="text-background/60">{text.previewBody}</p>}
+            </div>
+            {isPosts && slugField && <p className="mt-auto border-t border-background/20 pt-4 text-[11px] tracking-[0.04em] wrap-anywhere">/news/{String(form[slugField.name] ?? "") || text.previewSlug}</p>}
+          </aside>
+        </div>
+      )}
+      {items.length === 0 && !showForm && (
+        <div className="border-y border-line px-5 py-17.5 text-center">
+          <FootballMark motion="ball" className="mx-auto mb-5.5 size-17.5 opacity-50" />
+          <h2 className="mb-2.5 text-[34px] uppercase">{isPosts ? text.emptyPostsHeading : text.emptyNotesHeading}</h2>
+          <p className="mx-auto mb-6 max-w-[45ch] text-[13px] text-muted">{isPosts ? text.emptyPostsCopy : text.emptyNotesCopy}</p>
+          <Button variant="outline" onClick={() => openEditor()}>{interpolate(text.createFirst, { item: singular })} <Arrow /></Button>
+        </div>
+      )}
+      <div>{items.map(item => {
+        const itemTitle = isPosts ? getPostField(item.data, "title", locale) : { text: String(item.data[titleField.name] ?? ""), language: undefined };
+        return (
+          <div key={item.id} className="flex flex-col items-start gap-3.75 border-t border-line py-6 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-6.25">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="font-sans text-[15px] font-medium wrap-anywhere" lang={itemTitle.text ? itemTitle.language : undefined}>{itemTitle.text || text.untitled}</h2>
+                {publishedField && <StatusBadge live={item.published}>{item.published ? text.published : text.draft}</StatusBadge>}
+              </div>
+              <p className="mt-2.5 text-[11px] text-muted wrap-anywhere">{slugField && `${isPosts ? "/news/" : ""}${item.slug ?? ""} · `}{text.updated} {formatDate(new Date(item.updatedAt), locale)}</p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {isPosts && item.published && <ButtonLink size="sm" variant="text" className="px-3" href={`/news/${item.slug}`}>{text.view} <Arrow diagonal /></ButtonLink>}
+              <Button size="sm" variant="outline" disabled={loading || deleting !== null} onClick={() => openEditor(item)}>{text.edit}</Button>
+              <Button size="sm" variant="danger" disabled={loading || deleting !== null} onClick={() => handleDelete(item)}>{deleting === item.id ? text.deleting : text.delete}</Button>
+            </div>
+          </div>
+        );
+      })}</div>
+    </AdminShell>
   );
+}
+
+function PreviewTitle(props: ComponentProps<"h3">) {
+  return <h3 className="relative text-[clamp(32px,3vw,46px)] font-extrabold uppercase italic leading-[0.95] wrap-anywhere" {...props} />;
 }

@@ -1,6 +1,8 @@
 import { getPublishedPosts } from "@/lib/posts";
 import Updates from "../components/updates";
 import Download from "../components/download";
+import { PageHeading, Section } from "../components/page-layout";
+import { Accent } from "../components/ui";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -15,8 +17,8 @@ export default async function NewsPage() {
   const { news: text } = getMessages(locale);
   return (
     <>
-      <section className="wrap page-heading"><p className="eyebrow">{text.eyebrow}</p><h1>{text.heading}<br /><em className="accent">{text.accent}</em></h1><p>{text.intro}</p></section>
-      <section className="wrap section training-section"><Updates posts={posts} locale={locale} /></section>
+      <PageHeading eyebrow={text.eyebrow} title={<>{text.heading}<br /><Accent>{text.accent}</Accent></>} intro={text.intro} />
+      <Section tight><Updates posts={posts} locale={locale} /></Section>
       <Download locale={locale} />
     </>
   );
