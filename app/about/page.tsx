@@ -1,90 +1,25 @@
-export const metadata = {
-  title: "About – My Company",
-  description: "Learn more about who we are and what we stand for.",
-};
+import Image from "next/image";
+import Download from "../components/download";
+import { ButtonLink } from "../components/ui";
+import { Arrow } from "../components/brand";
+import { instagramUrl } from "@/lib/brand";
 
-const values = [
-  {
-    title: "Expertise",
-    description: "We stay at the forefront of our field. Deep knowledge is the foundation of everything we do.",
-  },
-  {
-    title: "Structure",
-    description: "Good planning and clear project management ensure progress and predictability for everyone involved.",
-  },
-  {
-    title: "Commitment",
-    description: "We care deeply about our craft and work closely with clients to deliver lasting value.",
-  },
-  {
-    title: "Quality",
-    description: "Every deliverable meets the highest standard. We take pride in consistent, reliable quality.",
-  },
-];
+export const metadata = {
+  title: "Our story",
+  description: "By players, for players. Discover the football experience behind Vamos and training designed by professional fitness coach Jimmy Högberg.",
+};
 
 export default function AboutPage() {
   return (
     <>
-      <section className="pt-40 pb-16 px-6 md:px-12 max-w-7xl mx-auto">
-        <p className="text-white/50 uppercase tracking-widest text-xs mb-4">About</p>
-        <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white leading-tight max-w-3xl">
-          We are My Company
-        </h1>
+      <section className="wrap page-heading"><p className="eyebrow">BY PLAYERS. FOR PLAYERS.</p><h1>FOOTBALL IS THE WHY.<br /><em className="accent">YOU ARE THE REASON.</em></h1><p>A love of football. A belief in putting in the work. A way to bring purposeful training to more players.</p></section>
+      <section className="wrap section story-section">
+        <div className="story-photo"><Image src="/images/football-training.jpg" alt="Coach guiding young football players through a training session" fill sizes="(max-width: 760px) 100vw, 50vw" /></div>
+        <div className="story-copy"><p className="eyebrow">THE EXPERIENCE BEHIND THE APP</p><h2>REAL FOOTBALL.<br /><em>REAL PURPOSE.</em></h2><p>Vamos Football Fitness was designed by Swedish elite football players and coaches to make football-specific physical training available to players of every level.</p><p>The programs were created by professional fitness coach Jimmy Högberg, drawing on experience with premier and national teams in Sweden, Brazil and Estonia, and with players from youth to professional level.</p><p>Because ambition deserves a starting point, wherever you play.</p></div>
       </section>
-
-      <div className="border-t border-white/5" />
-
-      <section className="max-w-7xl mx-auto px-6 md:px-12 py-24 md:py-32 grid md:grid-cols-2 gap-16 items-start">
-        <div>
-          <h2 className="text-3xl md:text-4xl font-semibold text-white leading-tight mb-6">
-            Through expertise, structure, and commitment — from now to the future.
-          </h2>
-        </div>
-        <div className="space-y-6 text-white/50 leading-relaxed">
-          <p>
-            My Company is a [type of company] based in [location] with experience across a broad
-            range of projects — from [small scope] to [large scope].
-          </p>
-          <p>
-            We are a growing team with exciting and varied projects. We work closely together to
-            develop and motivate each other, both professionally and personally.
-          </p>
-          <p>
-            We create connections between people, systems, and ideas — delivering solutions that
-            bring efficiency, reliability, and inspiration.
-          </p>
-        </div>
-      </section>
-
-      <section className="border-t border-white/5 max-w-7xl mx-auto px-6 md:px-12 py-24 md:py-32">
-        <p className="text-white/50 uppercase tracking-widest text-xs mb-12">Our values</p>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/5">
-          {values.map((v) => (
-            <div key={v.title} className="bg-[#0a0a0a] p-8 flex flex-col gap-4">
-              <div className="w-8 h-px bg-[#95ef7f] mb-2" />
-              <h3 className="text-white font-medium text-lg">{v.title}</h3>
-              <p className="text-white/50 text-sm leading-relaxed">{v.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="contact" className="border-t border-white/5 max-w-7xl mx-auto px-6 md:px-12 py-24 md:py-32">
-        <p className="text-white/50 uppercase tracking-widest text-xs mb-12">Contact</p>
-        <div className="grid md:grid-cols-2 gap-16">
-          <div>
-            <h2 className="text-3xl md:text-4xl font-semibold text-white mb-6">Get in touch</h2>
-            <p className="text-white/50 leading-relaxed">
-              Have a project in mind or want to learn more about what we do? We&apos;d love to hear from you.
-            </p>
-          </div>
-          <div className="flex flex-col gap-4 text-white/60">
-            <a href="tel:+10000000000" className="hover:text-white transition-colors">+1 (000) 000-0000</a>
-            <a href="mailto:hello@mycompany.com" className="hover:text-white transition-colors">hello@mycompany.com</a>
-            <p className="text-white/40 text-sm">123 Main Street, City, Country</p>
-          </div>
-        </div>
-      </section>
+      <section className="wrap quote"><blockquote>&ldquo;Football actions are an essential part of the beautiful game. Sprinting, dribbling, shooting and tackling are all actions that need to be performed explosively and with quality during the whole match.&rdquo;</blockquote><cite>Jimmy Högberg<span>Professional fitness coach & educator</span></cite></section>
+      <section id="contact" className="wrap section"><div className="section-heading"><div><p className="eyebrow">KEEP THE CONVERSATION GOING</p><h2>SEE YOU <em className="accent">PITCH-SIDE.</em></h2></div><ButtonLink href={instagramUrl} variant="outline">Connect on Instagram <Arrow diagonal /></ButtonLink></div><p className="muted">Training inspiration, app news and the Vamos community. Follow @vamos_football_fitness.</p></section>
+      <Download />
     </>
   );
 }

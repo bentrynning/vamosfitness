@@ -1,64 +1,27 @@
+import Download from "../components/download";
+import Training from "../components/training";
+import { ButtonLink } from "../components/ui";
+import { Arrow } from "../components/brand";
+
 export const metadata = {
-  title: "Projects – My Company",
-  description: "Browse our portfolio of completed projects.",
+  title: "Training",
+  description: "Football-specific fitness for players of every level. Discover your training focus with Vamos Football Fitness.",
 };
 
-const projects = [
-  {
-    name: "Project Alpha",
-    category: "Category",
-    year: "2024",
-    description: "A detailed description of this project, the challenge, the approach, and the result.",
-  },
-  {
-    name: "Project Beta",
-    category: "Category",
-    year: "2024",
-    description: "A detailed description of this project, the challenge, the approach, and the result.",
-  },
-  {
-    name: "Project Gamma",
-    category: "Category",
-    year: "2023",
-    description: "A detailed description of this project, the challenge, the approach, and the result.",
-  },
-  {
-    name: "Project Delta",
-    category: "Category",
-    year: "2023",
-    description: "A detailed description of this project, the challenge, the approach, and the result.",
-  },
-];
-
-export default function ProjectsPage() {
+export default function TrainingPage() {
   return (
     <>
-      <section className="pt-40 pb-16 px-6 md:px-12 max-w-7xl mx-auto">
-        <p className="text-white/50 uppercase tracking-widest text-xs mb-4">Projects</p>
-        <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white leading-tight max-w-3xl">
-          Our work
-        </h1>
+      <section className="wrap page-heading"><p className="eyebrow">TRAIN WITH PURPOSE</p><h1>DON&apos;T JUST PLAY.<br /><em className="accent">PREPARE.</em></h1><p>Football asks you to sprint, turn, tackle and go again. Give your physical game the attention it deserves.</p></section>
+      <section className="wrap section training-section"><Training /></section>
+      <section className="wrap section training-section">
+        {[
+          { id: "football-fitness", number: "01", title: "Built for the pitch.", copy: "The way you train should reflect the way you play. Vamos focuses on the physical demands of football, with exercises designed to support explosive, high-quality movement throughout the match." },
+          { id: "strength", number: "02", title: "Build your foundation.", copy: "Strength and agility are part of every football action. Follow guided exercises and develop the physical foundation behind sprinting, shooting and tackling." },
+          { id: "your-level", number: "03", title: "Start where you are.", copy: "New to structured training or pushing towards elite level? Choose a difficulty that fits you. Adapt your program and work through four weeks of focused training, one session at a time." },
+        ].map(item => <section id={item.id} className="training-detail" key={item.id}><span>{item.number}</span><h2>{item.title}</h2><div><p>{item.copy}</p><ButtonLink href="/#download" variant="text">Explore in the app <Arrow diagonal /></ButtonLink></div></section>)}
+        <ButtonLink href="/news" variant="outline">See the latest program updates <Arrow /></ButtonLink>
       </section>
-
-      <section className="border-t border-white/5 max-w-7xl mx-auto px-6 md:px-12 py-24 md:py-32">
-        <div className="flex flex-col divide-y divide-white/5">
-          {projects.map((p, i) => (
-            <div key={p.name} className="flex flex-col md:flex-row md:items-start gap-4 md:gap-12 py-12 group">
-              <span className="text-white/30 text-sm font-mono w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-              <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-12 flex-1">
-                <div className="md:w-48 shrink-0">
-                  <span className="text-white/40 text-xs uppercase tracking-widest">{p.category}</span>
-                  <span className="block text-white/30 text-xs mt-1">{p.year}</span>
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-white text-2xl md:text-3xl font-medium mb-3 group-hover:text-white/80 transition-colors">{p.name}</h2>
-                  <p className="text-white/50 text-sm leading-relaxed max-w-xl">{p.description}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Download />
     </>
   );
 }

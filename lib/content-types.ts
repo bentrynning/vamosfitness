@@ -34,19 +34,19 @@ export interface ContentType {
 export const contentTypes: ContentType[] = [
   {
     name: "posts",
-    label: "Posts",
-    singularLabel: "Post",
+    label: "Program updates",
+    singularLabel: "Update",
     fields: [
-      { name: "title",     type: "text",     label: "Title",   required: true },
-      { name: "slug",      type: "slug",     label: "Slug",    required: true, slugFrom: "title" },
-      { name: "content",   type: "textarea", label: "Content", required: true },
-      { name: "published", type: "boolean",  label: "Published" },
+      { name: "title",     type: "text",     label: "Update title",   required: true },
+      { name: "slug",      type: "slug",     label: "URL slug",    required: true, slugFrom: "title" },
+      { name: "content",   type: "textarea", label: "What's new?", required: true },
+      { name: "published", type: "boolean",  label: "Publish on the website" },
     ],
   },
   {
     name: "services",
-    label: "Services",
-    singularLabel: "Service",
+    label: "Training notes",
+    singularLabel: "Training note",
     fields: [
       { name: "title",       type: "text",     label: "Title",       required: true },
       { name: "slug",        type: "slug",     label: "Slug",        required: true, slugFrom: "title" },

@@ -3,6 +3,17 @@ import { contentItems } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { postDate } from "@/lib/posts";
+import Download from "@/app/components/download";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [post] = await db.select().from(contentItems)
+    .where(and(eq(contentItems.type, "posts"), eq(contentItems.slug, slug), eq(contentItems.published, true))).limit(1);
+  return { title: post ? String(post.data.title) : "Update not found" };
+}
 
 export default async function NewsPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -14,28 +25,26 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
 
   if (!post || !post.published) notFound();
 
-  const data = post.data as Record<string, string>;
+  const data = post.data;
 
   return (
     <>
-      <section className="pt-40 pb-16 px-6 md:px-12 max-w-3xl mx-auto">
-        <Link href="/news" className="inline-flex items-center gap-2 text-white/40 text-sm hover:text-white transition-colors mb-12">
+      <article className="wrap article">
+        <Link href="/news" className="button button-text">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
-          All news
+          All updates
         </Link>
-        <p className="text-white/40 text-xs uppercase tracking-widest mb-4">
-          {new Date(post.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+        <p className="eyebrow">
+          <time dateTime={post.createdAt.toISOString()}>{postDate(post.createdAt)}</time> / FROM VAMOS
         </p>
-        <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-white leading-tight">
-          {data.title}
+        <h1>
+          {String(data.title ?? "")}
         </h1>
-      </section>
-
-      <section className="border-t border-white/5 max-w-3xl mx-auto px-6 md:px-12 py-16">
-        <div className="text-white/60 leading-relaxed whitespace-pre-wrap">{data.content}</div>
-      </section>
+        <div className="article-body">{String(data.content ?? "")}</div>
+      </article>
+      <Download />
     </>
   );
 }
