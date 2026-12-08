@@ -30,9 +30,9 @@ export function FootballMark({ className = "" }: { className?: string }) {
   );
 }
 
-export function Logo({ onClick }: { onClick?: () => void }) {
+export function Logo({ homeLabel, onClick }: { homeLabel: string; onClick?: () => void }) {
   return (
-    <Link href="/" className="brand" aria-label="Vamos Football Fitness home" onClick={onClick}>
+    <Link href="/" className="brand" aria-label={homeLabel} onClick={onClick}>
       <FootballMark />
       <span className="brand-type">VAMOS<span>FOOTBALL FITNESS</span></span>
     </Link>

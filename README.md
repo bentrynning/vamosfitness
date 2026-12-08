@@ -14,6 +14,7 @@ A promotion website and publishing workspace for the Vamos Football Fitness app.
 ## Features
 
 - Amber-and-charcoal football identity with responsive public and admin pages
+- English and Swedish translations throughout the website and publishing workspace
 - App promotion at `/services`, training at `/projects`, and the brand story at `/about`
 - Admin workspace at `/admin` for creating, editing, and publishing program updates
 - Published updates appear immediately on the home page and `/news`; drafts remain private
@@ -89,8 +90,11 @@ SQLite tuning is applied only to local file databases during development, not to
 - `app/components/brand.tsx` renders the reusable wordmark and football symbol.
 - `public/logo-symbol.svg` is the scalable mark recreated from the Instagram profile logo. Its `vamos-rings`, `vamos-orbit` and `vamos-ball` groups can be animated independently. `public/logo.svg` is the full lockup with an outlined Barlow Condensed wordmark (`vamos-word`, `vamos-tagline`). In React, use `FootballMark` from `app/components/brand.tsx` (geometry in `lib/logo-paths.ts`), which exposes the same layers as `.mark-rings`, `.mark-orbit` and `.mark-ball`.
 - `lib/brand.ts` holds the verified App Store, Google Play, and Instagram links.
-- Sign in at `/admin`, choose **Program updates**, and create an update. Leave **Publish on the website** unchecked to save a private draft. Check it and save to publish.
+- The language switcher remembers the visitor's choice in a one-year cookie; English is the default. The URL stays the same when switching languages. Interface copy is maintained in `lib/i18n.ts`.
+- Sign in at `/admin`, choose **Program updates**, and create an update. English title and content are required; Swedish title and content are optional. If a Swedish field is empty, the corresponding English text is shown instead. Existing updates are preserved and are not translated automatically.
+- Leave **Publish on the website** unchecked to save a private draft. Check it and save to publish.
 - The existing secondary collection is retained as **Training notes**. It is team-managed content, not displayed on the public website.
+- Run the localization tests with `bun test`.
 
 ### Image sources
 

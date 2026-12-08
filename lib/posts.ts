@@ -8,7 +8,3 @@ export async function getPublishedPosts(limit?: number) {
     .orderBy(desc(contentItems.createdAt), desc(contentItems.id));
   return limit ? query.limit(limit) : query;
 }
-
-export function postDate(date: Date) {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
-}
