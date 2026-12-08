@@ -1,0 +1,9 @@
+[build]
+  command = "bun run db:migrate && bun run build"
+  publish = ".next"
+
+[functions]
+  node_bundler = "nft"
+
+[context.production.environment]
+  NETLIFY_FUNCTIONS_REGION = "eu-central-1"
