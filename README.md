@@ -33,10 +33,11 @@ A promotion website and publishing workspace for the Vamos Football Fitness app.
    # Edit .env.local and set JWT_SECRET
    ```
 
-3. **Push database schema**
+3. **Create the schema in a new local database**
    ```bash
-   bun run db:push
+   DATABASE_URL=file:local.db DATABASE_AUTH_TOKEN= bun run db:migrate
    ```
+   For an existing database created with `db:push`, do not run the initial migration without first baselining its migration history. Continue using `bun run db:push` for that database until it has been baselined.
 
 4. **Run the dev server**
    ```bash
@@ -76,7 +77,11 @@ lib/
 
 ## Deploying
 
-Works great on [Vercel](https://vercel.com). For the database, use [Turso](https://turso.tech) and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` in your environment variables.
+On Netlify or Vercel, use [Turso](https://turso.tech) and set `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, and `JWT_SECRET` as environment variables for both builds and runtime.
+
+Database migrations do not run during builds or application startup. For a new database, securely configure the target database credentials and run `bun run db:migrate` separately before deploying. For schema changes, run `bun run db:generate`, commit the generated `drizzle/` files, and apply them with `bun run db:migrate` before deploying. Verify the target and back it up before changing an existing database. Databases previously created with `db:push` need their migration history baselined before using `db:migrate`.
+
+SQLite tuning is applied only to local file databases during development, not to Turso or production deployments.
 
 ## Branding and publishing
 
