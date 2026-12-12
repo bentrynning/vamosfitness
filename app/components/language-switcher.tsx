@@ -28,7 +28,7 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
           aria-label={option.label}
           aria-pressed={locale === option.value}
           className={cn(
-            "min-h-10.5 min-w-10.5 rounded-none px-0 py-0 font-bold first:rounded-l-control last:rounded-r-control not-first:border-l-0",
+            "w-10 h-5 rounded-none px-0 py-0 font-bold first:rounded-l-control last:rounded-r-control not-first:border-l-0",
             locale === option.value
               ? "border-accent hover:border-accent-hover"
               : "border-line text-muted hover:bg-surface hover:text-foreground hover:no-underline",

@@ -28,7 +28,7 @@ export default function Nav() {
         <div className="mx-auto flex gap-8 max-laptop:gap-5.5 max-tablet:hidden">
           {links.map(link => <DesktopLink key={link.href} href={link.href} active={pathname === link.href}>{link.label}</DesktopLink>)}
         </div>
-        <div className="flex shrink-0 items-stretch gap-6 max-tablet:ml-auto max-tablet:gap-4">
+        <div className="flex shrink-0 items-center gap-6 max-tablet:ml-auto max-tablet:gap-4">
           <ButtonLink href="/#download" className="min-h-10.5 px-4.5 py-2 text-[12px] max-tablet:gap-2.5 max-tablet:px-3 max-tablet:text-[11px] max-tablet:[&_svg]:size-3.75 max-phone:hidden" onClick={() => setMenuOpen(false)}>{nav.getApp} <Arrow /></ButtonLink>
           <LanguageSwitcher />
         </div>

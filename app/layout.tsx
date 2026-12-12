@@ -39,7 +39,9 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <body className={`${bodyFont.variable} ${displayFont.variable}`}>
-        <LocaleProvider locale={locale}><SiteChrome>{children}</SiteChrome></LocaleProvider>
+        <LocaleProvider locale={locale}>
+          <SiteChrome>{children}</SiteChrome>
+        </LocaleProvider>
       </body>
     </html>
   );
