@@ -3,6 +3,7 @@ import { contentItems } from "@/db/schema";
 import { getContentType } from "@/lib/content-types";
 import { getSession } from "@/lib/auth";
 import { getTextFormats } from "@/lib/rich-text";
+import { invalidArticleInstagramUrl, isValidArticleInstagramUrl } from "@/lib/instagram";
 import { and, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -56,6 +57,10 @@ export async function POST(
   }
 
   const body: Record<string, unknown> = await req.json();
+
+  if (type === "posts" && !isValidArticleInstagramUrl(body.instagramMediaUrl)) {
+    return NextResponse.json({ error: invalidArticleInstagramUrl }, { status: 400 });
+  }
 
   for (const field of contentType.fields) {
     if (field.required && !body[field.name]) {

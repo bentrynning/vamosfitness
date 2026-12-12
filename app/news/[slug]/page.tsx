@@ -8,7 +8,9 @@ import { formatDate, getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { getPostField } from "@/lib/post-localization";
 import { getTextFormat } from "@/lib/rich-text";
+import { getArticleInstagramMedia } from "@/lib/instagram";
 import Download from "@/app/components/download";
+import InstagramMedia from "@/app/components/instagram-media";
 import RichContent from "@/app/components/rich-content";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +34,8 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
 
   const title = getPostField(post.data, "title", locale);
   const content = getPostField(post.data, "content", locale);
-  const { news: text } = getMessages(locale);
+  const media = getArticleInstagramMedia(post.data.instagramMediaUrl);
+  const { news: text, instagram } = getMessages(locale);
 
   return (
     <>
@@ -48,6 +51,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
         </Eyebrow>
         <ArticleTitle lang={title.language}>{title.text}</ArticleTitle>
         <RichContent article className="max-tablet:text-[16px]" language={content.language} text={content.text} format={getTextFormat(post.data, content.language === "sv" ? "contentSv" : "content")} />
+        {media && <div className="mt-8"><InstagramMedia {...media} label={title.text} error={instagram.articleMediaError} className="max-h-[80svh]" /></div>}
       </Article>
       <Download locale={locale} />
     </>

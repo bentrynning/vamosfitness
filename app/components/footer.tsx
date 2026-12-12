@@ -17,6 +17,7 @@ export default function Footer() {
           <FooterLink href="/services">{nav.app}</FooterLink>
           <FooterLink href="/projects">{nav.training}</FooterLink>
           <FooterLink href="/news">{nav.news}</FooterLink>
+          <FooterLink href="/instagram">{nav.instagram}</FooterLink>
           <FooterLink href="/about">{nav.story}</FooterLink>
           <FooterLink href="/privacy-notice">{footer.privacyNotice}</FooterLink>
         </div>

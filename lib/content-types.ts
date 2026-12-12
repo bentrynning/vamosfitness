@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 
-export type FieldType = "text" | "textarea" | "slug" | "boolean" | "number";
+export type FieldType = "text" | "textarea" | "slug" | "boolean" | "number" | "url";
 
 export interface FieldDef {
   name: string;
@@ -50,6 +50,7 @@ export const contentTypes: ContentType[] = [
       { name: "content",   type: "textarea", label: "What's new? (English)", labelSv: "Vad är nytt? (engelska)", required: true, language: "en" },
       { name: "titleSv",   type: "text",     label: "Update title (Swedish)", labelSv: "Rubrik (svenska)", language: "sv" },
       { name: "contentSv", type: "textarea", label: "What's new? (Swedish)", labelSv: "Vad är nytt? (svenska)", language: "sv" },
+      { name: "instagramMediaUrl", type: "url", label: "Instagram media URL (optional)", labelSv: "Länk till Instagrammedia (valfritt)" },
       { name: "published", type: "boolean",  label: "Publish on the website", labelSv: "Publicera på webbplatsen" },
     ],
   },

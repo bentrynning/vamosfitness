@@ -11,7 +11,8 @@ import { Arrow, FootballMark } from "@/app/components/brand";
 import { useLocale, useMessages } from "@/app/components/locale-provider";
 import RichContent from "@/app/components/rich-content";
 import RichTextEditor from "@/app/components/rich-text-editor";
-import { Button, ButtonGroup, ButtonLink, Checkbox, Eyebrow, FieldLabel, FormMessage, Input } from "@/app/components/ui";
+import { Button, ButtonGroup, ButtonLink, Checkbox, Eyebrow, FieldLabel, FormMessage, Hint, Input } from "@/app/components/ui";
+import { invalidArticleInstagramUrl, isValidArticleInstagramUrl } from "@/lib/instagram";
 import { AdminHeader, AdminShell, EditorPanel, PanelTitle, StatusBadge, SummaryStat } from "../../admin-ui";
 
 type AdminError =
@@ -23,13 +24,19 @@ function emptyForm(contentType: ContentType): Record<string, unknown> {
   return Object.fromEntries(contentType.fields.map(f => [f.name, f.type === "boolean" ? false : ""]));
 }
 
-function FieldInput({ field, value, format, onChange, locale, draftHint, disabled }: { field: FieldDef; value: unknown; format: ReturnType<typeof getTextFormat>; onChange: (value: unknown, richText?: boolean) => void; locale: Locale; draftHint: string; disabled: boolean }) {
+function FieldInput({ field, value, format, onChange, locale, draftHint, disabled, instagramMediaHint }: { field: FieldDef; value: unknown; format: ReturnType<typeof getTextFormat>; onChange: (value: unknown, richText?: boolean) => void; locale: Locale; draftHint: string; disabled: boolean; instagramMediaHint: string }) {
   const id = `field-${field.name}`;
   if (field.type === "boolean") {
     return <><Checkbox id={id} checked={Boolean(value)} onChange={e => onChange(e.target.checked)}>{locale === "sv" ? field.labelSv : field.label}</Checkbox><p className="ml-7 mt-2.5 text-[11px] text-muted">{draftHint}</p></>;
   }
   if (field.type === "textarea") {
     return <RichTextEditor id={id} labelId={`${id}-label`} language={field.language} required={field.required} value={String(value ?? "")} format={format} disabled={disabled} onChange={value => onChange(value, true)} />;
+  }
+  if (field.name === "instagramMediaUrl") {
+    return <>
+      <Input id={id} name={field.name} type="url" aria-describedby={`${id}-help`} value={String(value ?? "")} disabled={disabled} onChange={event => onChange(event.target.value)} />
+      <Hint id={`${id}-help`} className="mt-2">{instagramMediaHint}</Hint>
+    </>;
   }
   return <Input id={id} name={field.name} lang={field.language} type={field.type === "number" ? "number" : "text"} required={field.required} value={String(value ?? "")} onChange={e => onChange(field.type === "number" ? (e.target.value === "" ? "" : e.target.valueAsNumber) : e.target.value)} />;
 }
@@ -104,6 +111,11 @@ export default function CollectionClient({ contentType, items }: { contentType: 
     if (missingBody) {
       setError({ type: "api", message: `${missingBody.label} is required` });
       document.getElementById(`field-${missingBody.name}`)?.focus();
+      return;
+    }
+    if (isPosts && !isValidArticleInstagramUrl(form.instagramMediaUrl)) {
+      setError({ type: "api", message: invalidArticleInstagramUrl });
+      document.getElementById("field-instagramMediaUrl")?.focus();
       return;
     }
     setLoading(true);
@@ -188,7 +200,7 @@ export default function CollectionClient({ contentType, items }: { contentType: 
             {contentType.fields.map(field => (
               <div key={field.name}>
                 {field.type !== "boolean" && <FieldLabel id={`field-${field.name}-label`} htmlFor={`field-${field.name}`}>{locale === "sv" ? field.labelSv : field.label}{field.required ? " *" : ""}</FieldLabel>}
-                <FieldInput key={`${field.name}-${editorVersion}`} field={field} locale={locale} draftHint={text.draftHint} value={form[field.name]} format={getTextFormat(form, field.name)} disabled={loading} onChange={(value, richText) => handleFieldChange(field, value, richText)} />
+                <FieldInput key={`${field.name}-${editorVersion}`} field={field} locale={locale} draftHint={text.draftHint} value={form[field.name]} format={getTextFormat(form, field.name)} disabled={loading} instagramMediaHint={text.instagramMediaHint} onChange={(value, richText) => handleFieldChange(field, value, richText)} />
               </div>
             ))}
             {isPosts && <p className="text-[12px] text-muted">{text.visibilityHint}</p>}
