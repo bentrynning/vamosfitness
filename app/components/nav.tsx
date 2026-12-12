@@ -31,7 +31,6 @@ export default function Nav() {
         </div>
         <div className="flex shrink-0 items-center gap-6 max-tablet:ml-auto max-tablet:gap-4">
           <ButtonLink href="/#download" className="min-h-10.5 px-4.5 py-2 text-[12px] max-tablet:gap-2.5 max-tablet:px-3 max-tablet:text-[11px] max-tablet:[&_svg]:size-3.75 max-phone:hidden" onClick={() => setMenuOpen(false)}>{nav.getApp} <Arrow /></ButtonLink>
-          <LanguageSwitcher />
         </div>
         <button type="button" className="hidden h-10 w-7 flex-col justify-center gap-1.5 border-0 bg-transparent p-0.5 max-laptop:flex" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="mobile-nav" aria-label={menuOpen ? nav.closeMenu : nav.openMenu}>
           <MenuLine className={menuOpen ? "translate-y-[3.5px] rotate-45" : undefined} />
@@ -46,6 +45,7 @@ export default function Nav() {
             </Link>
           ))}
           <ButtonLink href="/#download" className="mt-2.5" onClick={() => setMenuOpen(false)}>{nav.getApp} <Arrow /></ButtonLink>
+          <LanguageSwitcher className="mt-3 self-start" />
         </nav>
       )}
     </header>
