@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { slugify } from "./content-types";
-import { formatDate, resolveLocale } from "./i18n";
+import { formatDate, getMessages, resolveLocale } from "./i18n";
 import { getPostField } from "./post-localization";
 
 describe("locale preferences", () => {
@@ -17,6 +17,32 @@ describe("locale preferences", () => {
     const date = new Date("2026-03-05T00:00:00Z");
     expect(formatDate(date, "en")).toBe("5 Mar 2026");
     expect(formatDate(date, "sv")).toBe("5 mars 2026");
+  });
+});
+
+describe("content administrator language", () => {
+  test("describes admin access, drafts, and training notes as content administration in both languages", () => {
+    for (const locale of ["en", "sv"] as const) {
+      const { admin, auth, footer, metadata } = getMessages(locale);
+      const adminCopy = [
+        admin.contentSpace,
+        admin.notesIntro,
+        admin.savedDraft,
+        auth.workspace,
+        auth.access,
+        auth.setupHeading,
+        auth.createAccount,
+        auth.setupLink,
+        footer.signIn,
+        metadata.loginTitle,
+        metadata.setupTitle,
+      ].join(" ").toLocaleLowerCase(locale);
+      expect(adminCopy).not.toContain("team");
+      expect(adminCopy).not.toContain("teamet");
+      expect(adminCopy).not.toContain("teamets");
+      expect(auth.workspace).toContain(locale === "en" ? "CONTENT ADMINISTRATION" : "INNEHÅLLSADMINISTRATION");
+      expect(auth.createAccount).toContain(locale === "en" ? "administrator" : "administratör");
+    }
   });
 });
 

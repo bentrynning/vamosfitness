@@ -18,7 +18,7 @@ export function AdminShell({ activeCollection, activeSection, children }: {
       <AdminSidebar activeCollection={activeCollection} activeSection={activeSection} />
       <main className="min-w-0 px-5 pb-15 pt-6.25 tablet:px-[clamp(25px,5vw,85px)] tablet:pb-17.5 tablet:pt-9.5">
         <div className="flex justify-between gap-5 border-b border-line pb-6.25 text-[10px] text-muted">
-          <span>{text.teamSpace}</span>
+          <span>{text.contentSpace}</span>
           <span className="text-accent">{text.keepMoving}</span>
         </div>
         {children}

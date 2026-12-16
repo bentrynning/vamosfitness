@@ -16,7 +16,7 @@ A promotion website and publishing workspace for the Vamos Football Fitness app.
 - Amber-and-charcoal football identity with responsive public and admin pages
 - English and Swedish translations throughout the website and publishing workspace
 - App promotion at `/services`, training at `/projects`, and the brand story at `/about`
-- Privacy notice at `/privacy-notice`, editable by the team
+- Privacy notice at `/privacy-notice`, editable by the content administrator
 - Admin workspace at `/admin` for creating, editing, and publishing program updates
 - Homepage hero copy, image, and privacy notice managed in the same workspace
 - Published updates appear immediately on the home page and `/news`; drafts remain private
@@ -109,7 +109,7 @@ SQLite tuning is applied only to local file databases during development, not to
 - Use the Tiptap formatting toolbar to add headings, bold or italic text, lists, and links to program updates, training notes, and the privacy notice. Existing plain-text updates keep their original formatting until edited. Rich text is stored as Markdown.
 - In **Program updates**, optionally paste a direct Instagram media file link in **Instagram media URL**. Use an HTTPS Instagram CDN URL ending in an image extension such as `.jpg` or a video extension such as `.mp4`. For example, use the `media_url` returned by Instagram's API, not an `instagram.com/p/...` or `/reel/...` page link. The media displays below the article in both languages in a native image or video element. It does not require gallery credentials, but Instagram CDN links can expire and may need to be updated.
 - Leave **Publish on the website** unchecked to save a private draft. Check it and save to publish.
-- The existing secondary collection is retained as **Training notes**. It is team-managed content, not displayed on the public website.
+- The existing secondary collection is retained as **Training notes**. It is managed by the content administrator and is not displayed on the public website.
 - Choose **Homepage hero** to update its English and Swedish text and upload a JPEG, PNG, or WebP image up to 4 MiB. Images are resized and optimized, then saved in the database; the original image can be restored. Empty Swedish fields fall back individually to English.
 - Choose **Privacy notice** to edit the notice in English and optionally Swedish. If the Swedish notice is empty, visitors see the English notice. The imported notice dates from 2020 and contains differing contact addresses, so its owner should review it before relying on it.
 - Run the localization tests with `bun test`.
