@@ -92,6 +92,8 @@ On Netlify or Vercel, use [Turso](https://turso.tech) and set `DATABASE_URL`, `D
 
 On Netlify, each build runs `bun run db:migrate && bun run build` as configured in `netlify.toml`. Pending migrations are applied before the app is built; if a migration fails, the build stops. Migrations do not run at application startup. For schema changes, run `bun run db:generate` and commit the generated `drizzle/` files before deploying.
 
+Netlify caches homepage and Instagram HTML separately for each language cookie value. Responses are fresh for 60 seconds and can be served for another five minutes while Netlify refreshes them in the background. The first request for an uncached variant still renders at the origin. Browser caching, client-side navigation responses, and admin and API routes are unchanged. After deploying, request `/` and `/instagram` twice and check `Cache-Status` for a Netlify cache hit.
+
 Deploy previews and branch deploys also run migrations against the database configured for that context. Use an appropriate database for each context, verify the target, and back up existing databases before applying schema changes. Databases previously created with `db:push` need their migration history baselined before the Netlify build runs migrations.
 
 On other platforms, run `bun run db:migrate` separately before deploying unless the build is configured to run it.
