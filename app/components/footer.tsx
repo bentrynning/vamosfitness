@@ -21,6 +21,7 @@ export default function Footer() {
           <FooterLink href="/instagram">{nav.instagram}</FooterLink>
           <FooterLink href="/about">{nav.story}</FooterLink>
           <FooterLink href="/privacy-notice">{footer.privacyNotice}</FooterLink>
+          <FooterLink href="/deleteaccount">{footer.deleteAccount}</FooterLink>
         </div>
         <a href={instagramUrl} className="grid grid-cols-[1fr_20px] content-start gap-x-5 gap-y-2.5 justify-self-end pt-3 text-[15px] max-tablet:col-span-full max-tablet:justify-self-start">
           {footer.follow} <Arrow diagonal className="text-accent" />
