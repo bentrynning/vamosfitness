@@ -18,7 +18,7 @@ A promotion website and publishing workspace for the Vamos Football Fitness app.
 - App promotion at `/services`, training at `/projects`, and the brand story at `/about`
 - Privacy notice at `/privacy-notice`, editable by the content administrator
 - Admin workspace at `/admin` for creating, editing, and publishing program updates
-- Homepage hero copy, image, and privacy notice managed in the same workspace
+- Homepage hero, app page with first-time setup guide, and privacy notice managed in the same workspace
 - Published updates appear immediately on the home page and `/news`; drafts remain private
 - Secure authentication (login, logout, first-time setup)
 - Public blog/news API with slugs
@@ -113,6 +113,7 @@ SQLite tuning is applied only to local file databases during development, not to
 - Leave **Publish on the website** unchecked to save a private draft. Check it and save to publish.
 - The existing secondary collection is retained as **Training notes**. It is managed by the content administrator and is not displayed on the public website.
 - Choose **Homepage hero** to update its English and Swedish text and upload a JPEG, PNG, or WebP image up to 4 MiB. Images are resized and optimized, then saved in the database; the original image can be restored. Empty Swedish fields fall back individually to English.
+- Choose **App page** to edit the heading and feature rows at `/services`, and to write a first-time setup guide in English and optionally Swedish. The guide appears on the page (with a jump link, also reachable at `/services#getting-started`) once it has text. Empty Swedish fields fall back individually to English.
 - Choose **Privacy notice** to edit the notice in English and optionally Swedish. If the Swedish notice is empty, visitors see the English notice. The imported notice dates from 2020 and contains differing contact addresses, so its owner should review it before relying on it.
 - Run the localization tests with `bun test`.
 

@@ -3,9 +3,12 @@ import { db } from "@/db";
 import { contentItems } from "@/db/schema";
 import defaultNotice from "./default-privacy-notice.json";
 import {
+  defaultAppPageCopy,
   defaultHeroCopy,
+  isAppPageCopy,
   isHeroCopy,
   isPrivacyContent,
+  type AppPageCopy,
   type HeroContent,
   type HeroCopy,
   type PrivacyContent,
@@ -16,6 +19,7 @@ const settingsType = "site-content";
 const imageType = "site-image";
 const heroSlug = "hero";
 const privacySlug = "privacy-notice";
+const appPageSlug = "app-page";
 
 function settingsFilter(type: string, slug: string) {
   return and(eq(contentItems.type, type), eq(contentItems.slug, slug));
@@ -49,6 +53,26 @@ export async function savePrivacyContent(content: PrivacyContent) {
   }).onConflictDoUpdate({
     target: [contentItems.type, contentItems.slug],
     set: { data: content, published: true, updatedAt: new Date() },
+  });
+}
+
+export async function getAppPageContent(): Promise<AppPageCopy> {
+  const [item] = await db.select({ data: contentItems.data }).from(contentItems)
+    .where(settingsFilter(settingsType, appPageSlug)).limit(1);
+  if (!item) return defaultAppPageCopy();
+  if (!isAppPageCopy(item.data.copy)) throw new Error("Stored app page content is invalid");
+  return item.data.copy;
+}
+
+export async function saveAppPageContent(copy: AppPageCopy) {
+  await db.insert(contentItems).values({
+    type: settingsType,
+    slug: appPageSlug,
+    published: true,
+    data: { copy },
+  }).onConflictDoUpdate({
+    target: [contentItems.type, contentItems.slug],
+    set: { data: { copy }, published: true, updatedAt: new Date() },
   });
 }
 

@@ -50,6 +50,7 @@ export default function AdminSidebar({ activeCollection, activeSection }: {
       ))}
       <SidebarHeading className="tablet:mt-6">{siteEditor.navigation}</SidebarHeading>
       <SidebarLink href="/admin/site-content/hero" active={activeSection === "hero"}>{siteEditor.heroNav}</SidebarLink>
+      <SidebarLink href="/admin/site-content/app" active={activeSection === "app"}>{siteEditor.appNav}</SidebarLink>
       <SidebarLink href="/admin/site-content/privacy" active={activeSection === "privacy"}>{siteEditor.privacyNav}</SidebarLink>
       <FootballMark motion="orbit" className="-ml-10 mt-auto hidden size-37.5 min-h-0 shrink opacity-[0.08] tablet:block" />
       <div className="flex w-full flex-row flex-wrap pt-5 items-center justify-between gap-3.5 tablet:flex-col tablet:flex-nowrap tablet:items-start tablet:justify-start tablet:gap-2.5">

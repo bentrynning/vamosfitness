@@ -5,7 +5,7 @@ import { MarkdownManager } from "@tiptap/markdown";
 import defaultNotice from "./default-privacy-notice.json";
 import { contentTypes } from "./content-types";
 import { getTextFormat, getTextFormats, plainTextDocument } from "./rich-text";
-import { defaultHeroCopy, getHeroField, heroFieldLimits, isHeroCopy, isPrivacyContent, privacyContentLimit } from "./site-content";
+import { appPageFieldLimits, defaultAppPageCopy, defaultHeroCopy, getAppPageField, getHeroField, heroFieldLimits, isAppPageCopy, isHeroCopy, isPrivacyContent, privacyContentLimit } from "./site-content";
 import { richTextExtensions } from "./tiptap-extensions";
 
 describe("editable site content", () => {
@@ -24,6 +24,24 @@ describe("editable site content", () => {
     copy.en.imageAlt = "Footballer";
     copy.sv.headline = "x".repeat(heroFieldLimits.headline + 1);
     expect(isHeroCopy(copy)).toBe(false);
+  });
+
+  test("starts the app page from the existing text with an empty setup guide", () => {
+    const copy = defaultAppPageCopy();
+    expect(isAppPageCopy(copy)).toBe(true);
+    expect(copy.en.guide).toBe("");
+    copy.en.guide = "1. Create an account";
+    expect(getAppPageField(copy, "guide", "sv")).toEqual({ text: "1. Create an account", language: "en" });
+  });
+
+  test("rejects an incomplete or oversized app page", () => {
+    const copy = defaultAppPageCopy();
+    copy.sv.guide = "x".repeat(appPageFieldLimits.guide + 1);
+    expect(isAppPageCopy(copy)).toBe(false);
+    copy.sv.guide = "";
+    copy.en.intro = " ";
+    expect(isAppPageCopy(copy)).toBe(false);
+    expect(isAppPageCopy({ en: defaultAppPageCopy().en })).toBe(false);
   });
 
   test("requires an English notice and limits both translations", () => {

@@ -1,10 +1,18 @@
 import { getSession } from "@/lib/auth";
 import { processHeroImage, type ProcessedHeroImage } from "@/lib/hero-image";
-import { heroImageMaxBytes, isHeroCopy, isPrivacyContent, isSiteSection, privacyContentLimit } from "@/lib/site-content";
-import { saveHeroContent, savePrivacyContent } from "@/lib/site-content-server";
+import { appPageFieldLimits, heroImageMaxBytes, isAppPageCopy, isHeroCopy, isPrivacyContent, isSiteSection, privacyContentLimit } from "@/lib/site-content";
+import { saveAppPageContent, saveHeroContent, savePrivacyContent } from "@/lib/site-content-server";
 import { NextResponse } from "next/server";
 
 type RouteContext = { params: Promise<{ section: string }> };
+
+// Generous upper bounds: a character can take several bytes once JSON and UTF-8 encoded.
+const appPageMaxBytes = Object.values(appPageFieldLimits).reduce((total, limit) => total + limit, 0) * 12 + 10_000;
+const maxRequestBytes = {
+  hero: heroImageMaxBytes + 100_000,
+  app: appPageMaxBytes,
+  privacy: privacyContentLimit * 12 + 10_000,
+};
 
 export async function PUT(request: Request, { params }: RouteContext) {
   const session = await getSession();
@@ -14,8 +22,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
   if (!isSiteSection(section)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const length = request.headers.get("content-length");
-  const maxRequestBytes = section === "hero" ? heroImageMaxBytes + 100_000 : privacyContentLimit * 12 + 10_000;
-  if (length && /^\d+$/.test(length) && Number(length) > maxRequestBytes) {
+  if (length && /^\d+$/.test(length) && Number(length) > maxRequestBytes[section]) {
     return NextResponse.json({ error: section === "hero" ? "imageTooLarge" : "invalidContent" }, { status: 413 });
   }
 
@@ -42,6 +49,14 @@ export async function PUT(request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: "invalidContent" }, { status: 400 });
     }
     await savePrivacyContent(content);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (section === "app") {
+    if (!isAppPageCopy(content)) {
+      return NextResponse.json({ error: "invalidContent" }, { status: 400 });
+    }
+    await saveAppPageContent(content);
     return NextResponse.json({ ok: true });
   }
 

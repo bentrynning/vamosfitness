@@ -2,19 +2,24 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Arrow } from "@/app/components/brand";
 import { useMessages } from "@/app/components/locale-provider";
 import RichTextEditor from "@/app/components/rich-text-editor";
 import { Button, ButtonGroup, ButtonLink, Checkbox, FieldLabel, FormMessage, Hint, Input, Textarea } from "@/app/components/ui";
 import { cn } from "@/lib/cn";
-import type { Locale } from "@/lib/i18n";
+import { interpolate, type Locale } from "@/lib/i18n";
 import {
+  appDetailFields,
+  appPageFieldLimits,
   heroFieldLimits,
   heroImageMaxBytes,
+  isAppPageCopy,
   isHeroCopy,
   isPrivacyContent,
   privacyContentLimit,
+  type AppPageCopy,
+  type AppPageField,
   type HeroContent,
   type HeroCopy,
   type HeroField,
@@ -76,14 +81,18 @@ function EditorLayout({ section, saving, error, saved, onSubmit, children }: {
   children: React.ReactNode;
 }) {
   const { admin, siteEditor: text } = useMessages();
-  const hero = section === "hero";
+  const page = {
+    hero: { title: text.heroTitle, intro: text.heroIntro, href: "/" },
+    app: { title: text.appTitle, intro: text.appIntro, href: "/services" },
+    privacy: { title: text.privacyTitle, intro: text.privacyIntro, href: "/privacy-notice" },
+  }[section];
   return (
     <AdminShell activeSection={section}>
       <AdminHeader
         eyebrow={text.navigation}
-        title={hero ? text.heroTitle : text.privacyTitle}
-        intro={hero ? text.heroIntro : text.privacyIntro}
-        action={<ButtonLink size="adaptive" href={hero ? "/" : "/privacy-notice"} variant="outline" target="_blank" rel="noopener noreferrer">{text.viewPage} <Arrow diagonal /></ButtonLink>}
+        title={page.title}
+        intro={page.intro}
+        action={<ButtonLink size="adaptive" href={page.href} variant="outline" target="_blank" rel="noopener noreferrer">{text.viewPage} <Arrow diagonal /></ButtonLink>}
       />
       <EditorPanel className="max-w-240" onSubmit={onSubmit}>
         <fieldset className="flex min-w-0 flex-col gap-6.5" disabled={saving}>{children}</fieldset>
@@ -288,6 +297,106 @@ export function PrivacyEditor({ initial }: { initial: PrivacyContent }) {
         <SiteLabel id="privacy-sv-label" htmlFor="privacy-sv">{text.swedish} {text.notice}</SiteLabel>
         <RichTextEditor id="privacy-sv" labelId="privacy-sv-label" language="sv" large disabled={saving} maxLength={privacyContentLimit} value={content.contentSv} format="markdown" onChange={(value) => { setContent(current => ({ ...current, contentSv: value })); setSaved(false); }} />
       </div>
+    </EditorLayout>
+  );
+}
+
+function AppPageFields({ language, copy, disabled, onChange }: {
+  language: Locale;
+  copy: AppPageCopy;
+  disabled: boolean;
+  onChange: (field: AppPageField, value: string) => void;
+}) {
+  const { siteEditor: text } = useMessages();
+
+  function field(name: AppPageField, label: string, { multiline = false, wide = false } = {}) {
+    const id = `app-${language}-${name}`;
+    const required = language === "en" && (name === "heading" || name === "intro");
+    const props = {
+      id,
+      lang: language,
+      required,
+      maxLength: appPageFieldLimits[name],
+      value: copy[language][name],
+      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(name, event.target.value),
+    };
+    return (
+      <div className={wide ? "tablet:col-span-full" : undefined}>
+        <SiteLabel htmlFor={id}>{label}{required ? " *" : ""}</SiteLabel>
+        {multiline ? <Textarea {...props} rows={4} /> : <Input {...props} type="text" />}
+      </div>
+    );
+  }
+
+  const guideId = `app-${language}-guide`;
+  return (
+    <fieldset className="min-w-0 border-t border-line pt-5">
+      <legend className="pr-3 font-heading text-[26px] font-bold">{language === "en" ? text.english : text.swedish}</legend>
+      <div className="flex min-w-0 flex-col gap-5">
+        {field("guideTitle", text.appFields.guideTitle)}
+        <div>
+          <SiteLabel id={`${guideId}-label`} htmlFor={guideId}>{text.appFields.guide}</SiteLabel>
+          <RichTextEditor id={guideId} labelId={`${guideId}-label`} language={language} large disabled={disabled} maxLength={appPageFieldLimits.guide} value={copy[language].guide} format="markdown" onChange={(value) => onChange("guide", value)} />
+        </div>
+      </div>
+      <details className="mt-5">
+        <summary className="cursor-pointer text-[14px] font-semibold text-foreground">{text.appPageText}</summary>
+        <FieldGrid className="mt-5">
+          {field("eyebrow", text.fields.eyebrow)}
+          {field("heading", text.fields.headline)}
+          {field("accent", text.fields.accent)}
+          {field("intro", text.fields.description, { multiline: true, wide: true })}
+          {appDetailFields.map(([title, body], index) => (
+            <Fragment key={title}>
+              {field(title, interpolate(text.appFields.detailTitle, { number: String(index + 1) }), { wide: true })}
+              {field(body, interpolate(text.appFields.detailCopy, { number: String(index + 1) }), { multiline: true, wide: true })}
+            </Fragment>
+          ))}
+        </FieldGrid>
+      </details>
+    </fieldset>
+  );
+}
+
+export function AppPageEditor({ initial }: { initial: AppPageCopy }) {
+  const router = useRouter();
+  const { siteEditor: text } = useMessages();
+  const [copy, setCopy] = useState(initial);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<SaveError | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  function setField(language: Locale, field: AppPageField, value: string) {
+    setCopy((current) => ({ ...current, [language]: { ...current[language], [field]: value } }));
+    setSaved(false);
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSaved(false);
+    if (!isAppPageCopy(copy)) {
+      setError("invalidContent");
+      return;
+    }
+    setSaving(true);
+    const form = new FormData();
+    form.set("content", JSON.stringify(copy));
+    const result = await saveSiteContent("app", form);
+    if (!result.ok) {
+      setError(result.error);
+    } else {
+      setSaved(true);
+      router.refresh();
+    }
+    setSaving(false);
+  }
+
+  return (
+    <EditorLayout section="app" saving={saving} error={error} saved={saved} onSubmit={handleSubmit}>
+      <Hint>{text.guideHint} {text.markdownHint} {text.appTranslationHint} {text.requiredHint}</Hint>
+      <AppPageFields language="en" copy={copy} disabled={saving} onChange={(field, value) => setField("en", field, value)} />
+      <AppPageFields language="sv" copy={copy} disabled={saving} onChange={(field, value) => setField("sv", field, value)} />
     </EditorLayout>
   );
 }
